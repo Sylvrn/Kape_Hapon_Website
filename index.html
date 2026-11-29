@@ -1,0 +1,2386 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kape Hapon | Artisanal Coffee & Bakery</title>
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --header-height: 70px;
+        }
+
+        @media (max-width: 768px) {
+            :root {
+                --header-height: 115px;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: var(--header-height);
+        }
+
+        body {
+            min-height: 100vh;
+            background-color: #FAF4EB;
+            color: #4D4823;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* --- LOWER CONTENT WRAPPER WITH CENTERED WATERMARK (NOT ON bg.png HERO) --- */
+        .content-watermark-area {
+            position: relative;
+            z-index: 1;
+        }
+
+        .content-watermark-area::before {
+            content: "";
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: min(460px, 70vw);
+            height: min(460px, 70vw);
+            background: url('image/transparent-logo.png') no-repeat center center;
+            background-size: contain;
+            opacity: 0.7;
+            mix-blend-mode: multiply;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* --- NAVIGATION --- */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            width: 100%;
+        }
+
+        nav {
+            position: relative;
+            min-height: 70px;
+            width: 100%;
+            padding: 12px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            background: rgba(250, 244, 235, 0.95);
+            border-bottom: 2px solid #EBB969;
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            box-shadow: 0 4px 20px rgba(97, 38, 22, 0.08);
+        }
+
+        .brand-link {
+            color: #612616;
+            text-decoration: none;
+            white-space: nowrap;
+            font-size: 24px;
+            font-weight: 800;
+            z-index: 1;
+            transition: color 0.25s ease;
+        }
+
+        .brand-link:hover {
+            color: #EE7A42;
+        }
+
+        .links {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            z-index: 1;
+        }
+
+        .links a {
+            color: #4D4823;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15px;
+            white-space: nowrap;
+            transition: color 0.3s;
+        }
+
+        .links a:hover {
+            color: #EE7A42;
+            text-decoration: underline;
+        }
+
+        .profile {
+            background: #EE7A42;
+            color: #FFFFFF;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            transition: background 0.3s, transform 0.2s;
+            z-index: 1;
+        }
+
+        .profile:hover {
+            background: #612616;
+            transform: translateY(-2px);
+        }
+
+        .profile img {
+            width: 16px;
+            height: 16px;
+            object-fit: contain;
+        }
+
+        /* --- FULL-VIEWPORT HOMEPAGE HERO WITH STOREFRONT BACKGROUND (bg.png) --- */
+        .front {
+            min-height: calc(100vh - var(--header-height));
+            width: 100%;
+            padding: 60px 5%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(rgba(36, 15, 8, 0.65), rgba(36, 15, 8, 0.75)), url('image/bg.png') center center / cover no-repeat;
+            position: relative;
+            z-index: 2;
+            color: #FFFFFF;
+        }
+
+        .front h1 {
+            font-size: 48px;
+            color: #FAF4EB;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+        }
+
+        .front p {
+            font-size: 19px;
+            color: #FAF4EB;
+            max-width: 620px;
+            margin: 0 auto;
+            line-height: 1.6;
+            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            margin-top: 26px;
+        }
+
+        /* --- HERO RATING PILLS --- */
+        .hero-rating-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 19px;
+            background: #FFFFFF;
+            border: 2px solid #EBB969;
+            border-radius: 30px;
+            text-decoration: none;
+            color: #612616;
+            font-size: 14px;
+            font-weight: 700;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .hero-rating-badge:hover {
+            transform: translateY(-2px);
+            border-color: #EE7A42;
+        }
+
+        .foodpanda-hero-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 21px;
+            background: #D70F64;
+            color: #FFFFFF;
+            border: 2px solid #D70F64;
+            border-radius: 30px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+            transition: transform 0.2s, background 0.2s, border-color 0.2s;
+        }
+
+        .foodpanda-hero-btn:hover {
+            background: #B30B52;
+            border-color: #FF6FA8;
+            transform: translateY(-2px);
+        }
+
+        .stars-gold {
+            color: #F4A825;
+            letter-spacing: 1px;
+        }
+
+        /* --- SECTION CONTAINER --- */
+        .section-container {
+            padding: 50px 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        h3 {
+            color: #612616;
+            font-size: 28px;
+            margin-bottom: 25px;
+            border-bottom: 3px solid #EE7A42;
+            display: inline-block;
+            padding-bottom: 5px;
+        }
+
+        /* --- MENU CONTROLS (SEARCH + FILTER TABS) --- */
+        .menu-controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .filter-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .filter-btn {
+            background: #FFFFFF;
+            color: #612616;
+            border: 2px solid #EBB969;
+            padding: 8px 18px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .filter-btn:hover {
+            border-color: #EE7A42;
+            color: #EE7A42;
+        }
+
+        .filter-btn.active {
+            background: #612616;
+            color: #FAF4EB;
+            border-color: #612616;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1 1 240px;
+            max-width: 320px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 9px 16px;
+            border: 2px solid #EBB969;
+            border-radius: 25px;
+            background: #FFFFFF;
+            color: #4D4823;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.25s;
+        }
+
+        .search-box input:focus {
+            border-color: #EE7A42;
+        }
+
+        /* --- SIDEWAYS SCROLLABLE CAROUSELS WITH VISIBLE SCROLLBARS --- */
+        .scrollable-row {
+            display: flex;
+            width: 100%;
+            height: 330px;
+            gap: 20px;
+            margin-top: 10px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 15px 5px 25px 5px;
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: #EBB969 #FAF4EB;
+        }
+
+        .scrollable-row::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .scrollable-row::-webkit-scrollbar-track {
+            background: #FAF4EB;
+            border-radius: 4px;
+            border: 1px solid #EBB969;
+        }
+
+        .scrollable-row::-webkit-scrollbar-thumb {
+            background: #EBB969;
+            border-radius: 4px;
+        }
+
+        .scrollable-row::-webkit-scrollbar-thumb:hover {
+            background: #EE7A42;
+        }
+
+        /* --- UNIFORM FLIP CARDS (Fixed Size) --- */
+        .flip-card {
+            flex: 0 0 240px;
+            height: 280px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+            border-radius: 14px;
+            box-shadow: 0 6px 20px rgba(97, 38, 22, 0.12);
+        }
+
+        @media (hover: hover) {
+            .flip-card:hover .flip-card-inner {
+                transform: rotateY(180deg);
+            }
+        }
+
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front,
+        .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 2px solid #612616;
+        }
+
+        .flip-card-front {
+            background-color: #F4A85D;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .flip-card-front img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+            transition: filter 0.3s;
+        }
+
+        .flip-card-front span.item-title {
+            position: relative;
+            z-index: 2;
+            background: rgba(97, 38, 22, 0.88);
+            color: #FFFFFF;
+            padding: 6px 14px;
+            border-radius: 6px;
+            white-space: nowrap;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .flip-card.sold-out .flip-card-front img {
+            filter: grayscale(85%) brightness(0.75);
+        }
+
+        .sold-out-ribbon {
+            position: absolute;
+            top: 14px;
+            right: -32px;
+            background: #C0392B;
+            color: #FFFFFF;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            padding: 5px 36px;
+            transform: rotate(35deg);
+            z-index: 3;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .flip-card-back {
+            background-color: #FFFFFF;
+            color: #4D4823;
+            transform: rotateY(180deg);
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-align: left;
+            border-color: #EBB969;
+        }
+
+        .card-back-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .flip-card-back h4 {
+            color: #612616;
+            font-size: 17px;
+            margin-bottom: 6px;
+        }
+
+        .category-badge {
+            background: #FAF4EB;
+            color: #612616;
+            border: 1px solid #EBB969;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 3px 6px;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+
+        .flip-card-back p {
+            font-size: 13px;
+            line-height: 1.4;
+            color: #4D4823;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+
+        .card-back-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .flip-card-back .price {
+            font-weight: bold;
+            color: #EE7A42;
+            font-size: 16px;
+        }
+
+        .card-foodpanda-link {
+            background: #D70F64;
+            color: #FFFFFF;
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 10px;
+            border-radius: 14px;
+            white-space: nowrap;
+            transition: background 0.2s;
+        }
+
+        .card-foodpanda-link:hover {
+            background: #B30B52;
+        }
+
+        .status-tag-out {
+            color: #C0392B;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .about-content,
+        .contact-content {
+            line-height: 1.7;
+            color: #4D4823;
+            background: #FFFFFF;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(97, 38, 22, 0.05);
+            border: 1px solid #EBB969;
+        }
+
+        /* --- LOCATION MAP BANNER IN CONTACTS --- */
+        .location-map-section {
+            margin-top: 24px;
+            padding-top: 22px;
+            border-top: 1px solid #F0DFC0;
+        }
+
+        .location-map-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .location-map-frame {
+            display: inline-block;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #EBB969;
+            background: #F5EBD6;
+            line-height: 0;
+            max-width: 100%;
+        }
+
+        .location-map-frame img {
+            display: block;
+            width: auto;
+            height: auto;
+            max-width: 100%;
+            max-height: 300px;
+        }
+
+        .location-map-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #EE7A42;
+            text-decoration: none;
+        }
+
+        .location-map-link:hover {
+            color: #612616;
+            text-decoration: underline;
+        }
+
+        /* --- SEPARATE RATING CARDS (GOOGLE VS FOODPANDA) --- */
+        .ratings-split-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .platform-rating-card {
+            background: #FFFFFF;
+            border: 2px solid #EBB969;
+            border-radius: 14px;
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            box-shadow: 0 4px 15px rgba(97, 38, 22, 0.06);
+        }
+
+        .platform-rating-card.foodpanda-card {
+            border-color: #EBB969;
+        }
+
+        .google-score-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .google-g-badge {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #FAF4EB;
+            border: 1px solid #EBB969;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .panda-badge {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #D70F64;
+            color: #FFFFFF;
+            font-weight: 800;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .google-score-num {
+            font-size: 30px;
+            font-weight: 800;
+            color: #612616;
+            line-height: 1;
+        }
+
+        .google-cta-btn {
+            background: #612616;
+            color: #FAF4EB;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.25s, transform 0.2s;
+        }
+
+        .google-cta-btn:hover {
+            background: #EE7A42;
+            transform: translateY(-2px);
+        }
+
+        .foodpanda-cta-btn {
+            background: #D70F64;
+            color: #FFFFFF;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.25s, transform 0.2s;
+        }
+
+        .foodpanda-cta-btn:hover {
+            background: #B30B52;
+            transform: translateY(-2px);
+        }
+
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .review-card {
+            background: #FFFFFF;
+            border: 1px solid #EBB969;
+            border-radius: 12px;
+            padding: 22px;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+            box-shadow: 0 4px 15px rgba(97, 38, 22, 0.05);
+            transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+        }
+
+        .review-card:hover {
+            transform: translateY(-4px);
+            border-color: #EE7A42;
+            box-shadow: 0 8px 22px rgba(97, 38, 22, 0.12);
+        }
+
+        .review-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .reviewer-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .reviewer-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #EE7A42;
+            color: #FFFFFF;
+            font-weight: bold;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .reviewer-name {
+            font-weight: 700;
+            color: #612616;
+            font-size: 15px;
+        }
+
+        .review-date {
+            font-size: 12px;
+            color: #7A7245;
+        }
+
+        .review-text {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #4D4823;
+        }
+
+        .review-verified-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: #7A7245;
+            border-top: 1px solid #FAF4EB;
+            padding-top: 10px;
+        }
+
+        .contact-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 24px;
+        }
+
+        .contact-info strong {
+            color: #612616;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        /* --- SOCIAL ICON LINKS IN CONTACTS --- */
+        .social-links-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .social-icon-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #FAF4EB;
+            border: 1.5px solid #EBB969;
+            text-decoration: none;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .social-icon-link:hover {
+            transform: translateY(-2px);
+            border-color: #EE7A42;
+            box-shadow: 0 4px 10px rgba(97, 38, 22, 0.14);
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            background: #612616;
+            color: #EBB969;
+            font-size: 14px;
+            margin-top: 40px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* --- ADMIN MODAL STYLES --- */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(45, 20, 12, 0.65);
+            backdrop-filter: blur(4px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .admin-modal {
+            background: #FAF4EB;
+            border: 2px solid #EBB969;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 780px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 28px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #EBB969;
+            padding-bottom: 15px;
+            margin-bottom: 18px;
+        }
+
+        .admin-header h3 {
+            margin-bottom: 0;
+            border-bottom: none;
+            font-size: 22px;
+        }
+
+        .admin-section-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .admin-tab-btn {
+            background: #FFFFFF;
+            color: #612616;
+            border: 2px solid #EBB969;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .admin-tab-btn.active {
+            background: #612616;
+            color: #FAF4EB;
+            border-color: #612616;
+        }
+
+        .close-btn {
+            background: #612616;
+            color: #FFF;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .close-btn:hover {
+            background: #EE7A42;
+        }
+
+        .admin-form {
+            background: #FFFFFF;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #EBB969;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: 1fr 120px 175px;
+            gap: 12px;
+        }
+
+        .admin-form.single-col {
+            grid-template-columns: 1fr;
+        }
+
+        .admin-form label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #612616;
+            margin-bottom: 4px;
+        }
+
+        .admin-form input,
+        .admin-form select,
+        .admin-form textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #D5C4A1;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #4D4823;
+            background: #FAF4EB;
+        }
+
+        .admin-form textarea {
+            resize: vertical;
+            min-height: 44px;
+            line-height: 1.45;
+        }
+
+        .full-span-input {
+            grid-column: 1 / -1;
+        }
+
+        .image-upload-row {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .image-upload-row input[type="text"] {
+            flex: 1 1 220px;
+        }
+
+        .file-upload-label {
+            background: #612616;
+            color: #FAF4EB;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.2s;
+        }
+
+        .file-upload-label:hover {
+            background: #EE7A42;
+        }
+
+        .form-img-preview {
+            width: 42px;
+            height: 42px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid #D5C4A1;
+            display: none;
+        }
+
+        .admin-form textarea.desc-box {
+            grid-column: 1 / -1;
+            min-height: 65px;
+        }
+
+        .form-actions {
+            grid-column: 1 / -1;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn-primary {
+            background: #EE7A42;
+            color: #FFF;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: #612616;
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #D5C4A1;
+            color: #4D4823;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-logout {
+            background: #C0392B;
+            color: #FFF;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-logout:hover {
+            background: #962D22;
+        }
+
+        .admin-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .admin-item {
+            background: #FFFFFF;
+            padding: 12px 16px;
+            border-radius: 10px;
+            border-left: 4px solid #EE7A42;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 2px 8px rgba(97, 38, 22, 0.05);
+            flex-wrap: wrap;
+        }
+
+        .admin-item.is-sold-out {
+            border-left-color: #95A5A6;
+            opacity: 0.8;
+        }
+
+        .admin-item-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1 1 320px;
+        }
+
+        .admin-item-thumb {
+            width: 50px;
+            height: 50px;
+            border-radius: 6px;
+            object-fit: cover;
+            border: 1px solid #D5C4A1;
+            flex-shrink: 0;
+        }
+
+        .admin-item-info h5 {
+            color: #612616;
+            font-size: 16px;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .admin-item-info p {
+            font-size: 13px;
+            color: #4D4823;
+            line-height: 1.45;
+        }
+
+        .admin-item-actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-stock {
+            border: none;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-stock.in-stock {
+            background: #27AE60;
+            color: #FFFFFF;
+        }
+
+        .btn-stock.out-of-stock {
+            background: #7F8C8D;
+            color: #FFFFFF;
+        }
+
+        .btn-fav {
+            background: none;
+            border: 2px solid #EBB969;
+            color: #D5C4A1;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .btn-fav.active {
+            background: #EE7A42;
+            border-color: #EE7A42;
+            color: #FFFFFF;
+        }
+
+        .btn-edit {
+            background: #EBB969;
+            color: #612616;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .btn-delete {
+            background: #C0392B;
+            color: #FFF;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .login-box {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 340px;
+            margin: 20px auto;
+            text-align: center;
+        }
+
+        .login-box input {
+            padding: 10px;
+            border: 1px solid #D5C4A1;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .save-feedback {
+            font-size: 13px;
+            font-weight: 700;
+            color: #27AE60;
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                flex-wrap: wrap;
+                padding: 10px 5%;
+                gap: 10px;
+            }
+
+            .links {
+                order: 3;
+                width: 100%;
+                justify-content: center;
+                gap: 14px;
+                padding-top: 8px;
+                border-top: 1px solid rgba(235, 185, 105, 0.5);
+                font-size: 14px;
+            }
+
+            .front h1 {
+                font-size: 34px;
+            }
+
+            .admin-form {
+                grid-template-columns: 1fr;
+            }
+
+            .search-box {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body id="top">
+
+    <header id="mainHeader">
+        <nav>
+            <a href="#top" class="brand-link">Kape Hapon</a>
+            <div class="links">
+                <a href="#Menu">Menu</a>
+                <a href="#Faves">Favourites</a>
+                <a href="#About">About Us</a>
+                <a href="#Reviews">Reviews</a>
+                <a href="#Contacts">Contacts</a>
+            </div>
+            <button class="profile" onclick="openAdminModal()" aria-label="Admin Menu Manager">
+                <img src="image/profile.svg" alt="Admin Icon">
+            </button>
+        </nav>
+    </header>
+
+    <section id="Home" class="front">
+        <h1 id="heroTitle">Welcome to Kape Hapon</h1>
+        <p id="heroSubtitle">Your quiet afternoon spot for handcrafted coffees, traditional brews, and fresh pastries.</p>
+        <div class="hero-actions">
+            <a href="https://www.google.com/maps/search/?api=1&query=Kape+Hapon+Pulanglupa+Uno+Las+Pinas" target="_blank" rel="noopener noreferrer" class="hero-rating-badge" title="View Google Reviews">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                    <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                </svg>
+                <span class="stars-gold">★★★★☆</span>
+                <span>Google: 3.6 ★</span>
+            </a>
+
+            <a id="foodpandaHeroLink" href="https://www.foodpanda.ph/restaurant/wmx4/kape-hapon" target="_blank" rel="noopener noreferrer" class="foodpanda-hero-btn" title="View Foodpanda Rating & Store">
+                <span>Foodpanda: 5.0 ★ (61) ↗</span>
+            </a>
+        </div>
+    </section>
+
+    <div class="content-watermark-area">
+        <section id="Menu" class="section-container">
+            <h3>OUR MENU</h3>
+            <div class="menu-controls">
+                <div class="filter-tabs" id="customerFilterTabs">
+                    <button class="filter-btn active" onclick="setCustomerFilter('All', this)">All</button>
+                    <button class="filter-btn" onclick="setCustomerFilter('Hot Coffee', this)">Hot Coffee</button>
+                    <button class="filter-btn" onclick="setCustomerFilter('Iced Drinks', this)">Iced Drinks</button>
+                    <button class="filter-btn" onclick="setCustomerFilter('Tea', this)">Tea</button>
+                    <button class="filter-btn" onclick="setCustomerFilter('Food', this)">Food</button>
+                    <button class="filter-btn" onclick="setCustomerFilter('Snacks & Pastries', this)">Snacks & Pastries</button>
+                </div>
+                <div class="search-box">
+                    <input type="text" id="menuSearchInput" placeholder="Search drinks, food, or snacks..." oninput="handleSearch(this.value)">
+                </div>
+            </div>
+            <div class="scrollable-row" id="menuGrid">
+                <p style="color:#4D4823; font-style:italic; padding:20px;">Loading menu...</p>
+            </div>
+        </section>
+
+        <section id="Faves" class="section-container">
+            <h3>HOUSE FAVOURITES</h3><br>
+            <div class="scrollable-row" id="favesContainer">
+                <p style="color:#4D4823; font-style:italic; padding:20px;">Loading favourites...</p>
+            </div>
+        </section>
+
+        <section id="About" class="section-container">
+            <h3>ABOUT US</h3>
+            <div class="about-content">
+                <p id="aboutText">At <strong>Kape Hapon</strong>, we believe that afternoons are made for slowing down and savoring the
+                    moment. Founded in 2024, our cafe brings together locally sourced beans and warm hospitality to create
+                    the perfect space for work, relaxation, or catching up with friends.</p>
+            </div>
+        </section>
+
+        <section id="Reviews" class="section-container">
+            <h3>CUSTOMER REVIEWS</h3>
+
+            <div class="ratings-split-grid">
+                <div class="platform-rating-card">
+                    <div class="google-score-group">
+                        <div class="google-g-badge">
+                            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+                                <path fill="#4285F4"
+                                    d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z" />
+                                <path fill="#34A853"
+                                    d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z" />
+                                <path fill="#FBBC05"
+                                    d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z" />
+                                <path fill="#EA4335"
+                                    d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <div style="font-size:12px; font-weight:700; color:#7A7245;">GOOGLE RATING</div>
+                            <div style="display: flex; align-items: center; gap: 8px; margin-top:2px;">
+                                <span class="google-score-num">3.6</span>
+                                <span class="stars-gold" style="font-size: 18px;">★★★★☆</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="https://www.google.com/maps/search/?api=1&query=Kape+Hapon+Pulanglupa+Uno+Las+Pinas" target="_blank"
+                        rel="noopener noreferrer" class="google-cta-btn">
+                        <span>Google Reviews ↗</span>
+                    </a>
+                </div>
+
+                <div class="platform-rating-card foodpanda-card">
+                    <div class="google-score-group">
+                        <div class="panda-badge">FP</div>
+                        <div>
+                            <div style="font-size:12px; font-weight:700; color:#B30B52;">FOODPANDA RATING</div>
+                            <div style="display: flex; align-items: center; gap: 8px; margin-top:2px;">
+                                <span class="google-score-num">5.0</span>
+                                <span class="stars-gold" style="font-size: 18px;">★★★★★</span>
+                                <span style="font-size: 12px; color:#7A7245; font-weight:700;">(61 reviews)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="https://www.foodpanda.ph/restaurant/wmx4/kape-hapon/reviews" target="_blank"
+                        rel="noopener noreferrer" class="foodpanda-cta-btn">
+                        <span>Foodpanda Reviews ↗</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="reviews-grid" id="reviewsGrid"></div>
+        </section>
+
+        <section id="Contacts" class="section-container">
+            <h3>CONTACT & HOURS</h3>
+            <div class="contact-content">
+                <div class="contact-info">
+                    <div>
+                        <strong>Location</strong>
+                        <p id="contactAddress">334 Real St, Padre Diego Cera Ave, Pulanglupa I, Las Piñas</p>
+                    </div>
+                    <div>
+                        <strong>Opening Hours</strong>
+                        <p id="contactHours">Mon - Thu: 08:00 AM - 10:00 PM<br>Fri: 09:00 AM - 10:00 PM<br>Sat - Sun: 12:00 PM - 10:00 PM</p>
+                    </div>
+                    <div>
+                        <strong>Get in Touch</strong>
+                        <p id="contactDetails">hello@kapehapon.com<br>+63 917 835 8036</p>
+                        <div class="social-links-row">
+                            <a href="https://www.facebook.com/search/top?q=Kape%20Hapon" target="_blank" rel="noopener noreferrer" class="social-icon-link" title="Kape Hapon on Facebook" aria-label="Facebook">
+                                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path fill="#1877F2" d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.97h-1.513c-1.491 0-1.956.93-1.956 1.886v2.267h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/>
+                                </svg>
+                            </a>
+                            <a href="https://www.instagram.com/kapehapon_/" target="_blank" rel="noopener noreferrer" class="social-icon-link" title="Kape Hapon (@kapehapon_) on Instagram" aria-label="Instagram">
+                                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                                    <defs>
+                                        <linearGradient id="igGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                                            <stop offset="0%" stop-color="#FD5949"/>
+                                            <stop offset="50%" stop-color="#D6249F"/>
+                                            <stop offset="100%" stop-color="#285AEB"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path fill="url(#igGrad)" d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25zM12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="location-map-section">
+                    <div class="location-map-header">
+                        <strong style="color: #612616; font-size: 14px;">Map & Directions</strong>
+                        <a href="https://www.google.com/maps/search/?api=1&query=334+Real+St+Pulanglupa+I+Las+Pinas" target="_blank" rel="noopener noreferrer" class="location-map-link">Open in Google Maps ↗</a>
+                    </div>
+                    <div class="location-map-frame">
+                        <img src="image/location.png" alt="Kape Hapon Location Map at 334 Real St, Pulanglupa I, Las Piñas">
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Kape Hapon Cafe. All rights reserved.</p>
+    </footer>
+
+    <!-- ADMIN MODAL -->
+    <div class="modal-overlay" id="adminModal">
+        <div class="admin-modal">
+            <div class="admin-header">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <h3>Admin Panel</h3>
+                    <button id="logoutBtn" class="btn-logout" style="display: none;" onclick="logoutAdmin()">Logout</button>
+                </div>
+                <button class="close-btn" onclick="closeAdminModal()">&times;</button>
+            </div>
+
+            <!-- Password Gate -->
+            <div id="adminLoginSection" class="login-box">
+                <p>Enter Admin PIN to access management controls.</p>
+                <input type="password" id="adminPinInput" placeholder="Enter PIN" onkeyup="if(event.key==='Enter') checkPin()">
+                <button class="btn-primary" onclick="checkPin()">Unlock Admin Panel</button>
+                <p id="pinError" style="color: #C0392B; font-size: 13px; display: none;">Incorrect PIN. Please try again.</p>
+            </div>
+
+            <!-- Admin Dashboard -->
+            <div id="adminDashboard" style="display: none;">
+                <div class="admin-section-tabs">
+                    <button class="admin-tab-btn active" id="tabMenuBtn" onclick="switchAdminTab('menu')">Menu Items</button>
+                    <button class="admin-tab-btn" id="tabCafeBtn" onclick="switchAdminTab('cafe')">Café Info & Hours</button>
+                    <button class="admin-tab-btn" id="tabReviewsBtn" onclick="switchAdminTab('reviews')">Reviews</button>
+                </div>
+
+                <!-- TAB 1: MENU MANAGER -->
+                <div id="adminMenuTab">
+                    <form class="admin-form" id="drinkForm" onsubmit="saveDrink(event)">
+                        <input type="hidden" id="editDrinkId">
+                        <input type="text" id="drinkName" placeholder="Item Name (e.g., Hazelnut)" required>
+                        <input type="number" id="drinkPrice" placeholder="Price (₱)" min="1" step="1" required>
+                        <select id="drinkCategory" required>
+                            <option value="Hot Coffee">Hot Coffee</option>
+                            <option value="Iced Drinks">Iced Drinks</option>
+                            <option value="Tea">Tea</option>
+                            <option value="Food">Food</option>
+                            <option value="Snacks & Pastries">Snacks & Pastries</option>
+                        </select>
+
+                        <div class="image-upload-row">
+                            <input type="text" id="drinkImg" placeholder="Image URL / Path (or upload file ->)" oninput="updateImagePreview(this.value)" required>
+                            <label class="file-upload-label" for="drinkImgFile">Upload Image</label>
+                            <input type="file" id="drinkImgFile" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+                            <img id="formImgPreview" class="form-img-preview" alt="Preview">
+                        </div>
+
+                        <textarea id="drinkDesc" class="desc-box" placeholder="Short description of the item (Enter or \n for line breaks)..." required></textarea>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary" id="submitBtn">Add Item</button>
+                            <button type="button" class="btn-secondary" id="cancelEditBtn" style="display: none;" onclick="resetForm()">Cancel Edit</button>
+                            <button type="button" class="btn-secondary" style="margin-left: auto;" onclick="resetDefaultMenu()">Reset Defaults</button>
+                        </div>
+                    </form>
+
+                    <div class="filter-tabs" id="adminFilterTabs" style="margin-bottom: 14px;">
+                        <button class="filter-btn active" onclick="setAdminFilter('All', this)">All</button>
+                        <button class="filter-btn" onclick="setAdminFilter('Hot Coffee', this)">Hot Coffee</button>
+                        <button class="filter-btn" onclick="setAdminFilter('Iced Drinks', this)">Iced Drinks</button>
+                        <button class="filter-btn" onclick="setAdminFilter('Tea', this)">Tea</button>
+                        <button class="filter-btn" onclick="setAdminFilter('Food', this)">Food</button>
+                        <button class="filter-btn" onclick="setAdminFilter('Snacks & Pastries', this)">Snacks & Pastries</button>
+                    </div>
+
+                    <div class="admin-list" id="adminDrinkList"></div>
+                </div>
+
+                <!-- TAB 2: CAFE INFO & OPERATING HOURS -->
+                <div id="adminCafeTab" style="display: none;">
+                    <form class="admin-form single-col" id="cafeInfoForm" onsubmit="saveCafeInfo(event)">
+                        <div>
+                            <label for="cfgAddress">Location / Address (Enter or \n for new line)</label>
+                            <textarea id="cfgAddress" rows="2" required></textarea>
+                        </div>
+                        <div>
+                            <label for="cfgHours">Opening Hours (Enter or \n for new line)</label>
+                            <textarea id="cfgHours" rows="3" required></textarea>
+                        </div>
+                        <div>
+                            <label for="cfgEmail">Email (Enter or \n for new line)</label>
+                            <textarea id="cfgEmail" rows="2" required></textarea>
+                        </div>
+                        <div>
+                            <label for="cfgPhone">Phone / Contact Number (Enter or \n for new line)</label>
+                            <textarea id="cfgPhone" rows="2" required></textarea>
+                        </div>
+                        <div>
+                            <label for="cfgAbout">About Us Description (Enter or \n for new line)</label>
+                            <textarea id="cfgAbout" class="desc-box" required></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">Save Café Info</button>
+                            <button type="button" class="btn-secondary" onclick="resetCafeInfo()">Reset Info</button>
+                            <span id="cafeSavedMsg" class="save-feedback" style="display: none;">Saved to Supabase!</span>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- TAB 3: REVIEWS MANAGER -->
+                <div id="adminReviewsTab" style="display: none;">
+                    <form class="admin-form" id="reviewForm" onsubmit="addFeaturedReview(event)">
+                        <input type="text" id="revAuthor" placeholder="Reviewer Name" required>
+                        <input type="text" id="revDate" placeholder="Date (e.g., 2 months ago)" value="Recent" required>
+                        <select id="revStars">
+                            <option value="★★★★★">★★★★★ (5)</option>
+                            <option value="★★★★☆">★★★★☆ (4)</option>
+                            <option value="★★★☆☆">★★★☆☆ (3)</option>
+                        </select>
+                        <input type="url" id="revUrl" class="full-span-input" placeholder="Verification Link (e.g., https://maps.app.goo.gl/... or https://www.foodpanda.ph/...)" required>
+                        <textarea id="revText" class="desc-box" placeholder="Customer feedback excerpt (Enter or \n for line breaks)..." required></textarea>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">Add Highlighted Review</button>
+                            <button type="button" class="btn-secondary" style="margin-left: auto;" onclick="resetDefaultReviews()">Reset Default Reviews</button>
+                        </div>
+                    </form>
+
+                    <div class="admin-list" id="adminReviewsList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* --- SUPABASE CLOUD CONFIGURATION --- */
+        const SUPABASE_URL = "https://tqqxjehmpcdpdydlsxiu.supabase.co";
+        const SUPABASE_KEY = "sb_publishable__ogzWVcMMFw3EnC2pXJAkw_Pe-FSy4r";
+        const TABLE_NAME = "menu-items";
+        const CAFE_TABLE = "cafe_info";
+        const REVIEWS_TABLE = "reviews";
+        const FOODPANDA_STORE_URL = "https://www.foodpanda.ph/restaurant/wmx4/kape-hapon";
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        function escapeHTML(str) {
+            return String(str ?? "").replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag]));
+        }
+
+        function normalizeNewlines(str) {
+            return String(str ?? "")
+                .replace(/\\n/g, "\n")
+                .replace(/\r\n/g, "\n");
+        }
+
+        function formatMultiline(str) {
+            return escapeHTML(normalizeNewlines(str)).replace(/\n/g, "<br>");
+        }
+
+        const defaultCafeInfo = {
+            address: "334 Real St, Padre Diego Cera Ave, Pulanglupa I, Las Piñas",
+            hours: "Mon - Thu: 08:00 AM - 10:00 PM\nFri: 09:00 AM - 10:00 PM\nSat - Sun: 12:00 PM - 10:00 PM",
+            email: "hello@kapehapon.com",
+            phone: "+63 917 835 8036",
+            about: "At Kape Hapon, we believe that afternoons are made for slowing down and savoring the moment. Founded in 2024, our cafe brings together locally sourced beans and warm hospitality to create the perfect space for work, relaxation, or catching up with friends."
+        };
+
+        const defaultReviews = [
+            {
+                id: 1,
+                author: "Jillian Louise Catarroja",
+                initial: "J",
+                avatarBg: "#EE7A42",
+                date: "2 months ago",
+                stars: "★★★★★",
+                text: "\"Kape Hapon is a small cutesy cafe that serves pasta and coffee (and other meals) at an affordable price. The carbonara was quite sweet for my liking but not bad for it's price. My sea salt spanish latte tasted really good. The location is road side, so expect some noise from the cars passing by.\"",
+                url: "https://maps.app.goo.gl/CjfDY5cWEn8xKBpBA",
+                visible: true
+            },
+            {
+                id: 2,
+                author: "Panjie David",
+                initial: "P",
+                avatarBg: "#612616",
+                date: "a year ago",
+                stars: "★★★★★",
+                text: "\"The place is very cozy and nice. I want to own something like this in the future. Haha. The drinks were delicious. I loved their strawberry milk. Their pasta has a big serving so you can probably share it with another person. I’d prefer a little bit more sodium in the pasta, though. But I’ll definitely come back to try other dishes!\"",
+                url: "https://maps.app.goo.gl/XjemHQLqn2LAwwft9",
+                visible: true
+            },
+            {
+                id: 3,
+                author: "Geezer Manila",
+                initial: "J",
+                avatarBg: "#D9822B",
+                date: "Edited 5 months ago",
+                stars: "★★★★★",
+                text: "\"I tried the kape sua da and i like it 10/10. Then the food Tuna Mushroom wrap 10/10. That's no joke. Take note There is also delivery via food panda.\"",
+                url: "https://maps.app.goo.gl/XoaXup4o6zWsyiwC8",
+                visible: true
+            }
+        ];
+
+        let cafeInfo = { ...defaultCafeInfo };
+        let reviewsList = [...defaultReviews];
+
+        function fromReviewRow(row) {
+            return {
+                id: row.id,
+                author: row.author,
+                initial: row.initial || (row.author ? row.author.charAt(0).toUpperCase() : "G"),
+                avatarBg: row.avatar_bg || "#EE7A42",
+                date: row.review_date || "Recent",
+                stars: row.stars || "★★★★★",
+                text: normalizeNewlines(row.review_text || ""),
+                url: row.url || "https://www.google.com/maps/search/?api=1&query=Kape+Hapon+Pulanglupa+Uno+Las+Pinas",
+                visible: row.visible !== false
+            };
+        }
+
+        function toReviewRow(rev) {
+            return {
+                id: rev.id,
+                author: rev.author,
+                initial: rev.initial,
+                avatar_bg: rev.avatarBg,
+                review_date: rev.date,
+                stars: rev.stars,
+                review_text: normalizeNewlines(rev.text),
+                url: rev.url,
+                visible: rev.visible !== false
+            };
+        }
+
+        async function loadCafeInfoFromCloud() {
+            const { data, error } = await supabaseClient
+                .from(CAFE_TABLE)
+                .select("*")
+                .eq("id", 1)
+                .single();
+
+            if (!error && data) {
+                cafeInfo = {
+                    address: normalizeNewlines(data.address),
+                    hours: normalizeNewlines(data.hours),
+                    email: normalizeNewlines(data.email),
+                    phone: normalizeNewlines(data.phone),
+                    about: normalizeNewlines(data.about)
+                };
+            }
+            applyCafeInfoToDOM();
+            if (document.getElementById("adminCafeTab").style.display !== "none") {
+                populateCafeInfoForm();
+            }
+        }
+
+        function applyCafeInfoToDOM() {
+            document.getElementById("contactAddress").innerHTML = formatMultiline(cafeInfo.address);
+            document.getElementById("contactHours").innerHTML = formatMultiline(cafeInfo.hours);
+            document.getElementById("contactDetails").innerHTML = `${formatMultiline(cafeInfo.email)}<br>${formatMultiline(cafeInfo.phone)}`;
+            const cleanAbout = normalizeNewlines(cafeInfo.about).replace(/^At Kape Hapon,\s*/i, "");
+            document.getElementById("aboutText").innerHTML = `At <strong>Kape Hapon</strong>, ${formatMultiline(cleanAbout)}`;
+        }
+
+        function populateCafeInfoForm() {
+            document.getElementById("cfgAddress").value = cafeInfo.address;
+            document.getElementById("cfgHours").value = cafeInfo.hours;
+            document.getElementById("cfgEmail").value = cafeInfo.email;
+            document.getElementById("cfgPhone").value = cafeInfo.phone;
+            document.getElementById("cfgAbout").value = cafeInfo.about;
+        }
+
+        async function saveCafeInfo(event) {
+            event.preventDefault();
+            const updated = {
+                id: 1,
+                address: normalizeNewlines(document.getElementById("cfgAddress").value).trim(),
+                hours: normalizeNewlines(document.getElementById("cfgHours").value).trim(),
+                email: normalizeNewlines(document.getElementById("cfgEmail").value).trim(),
+                phone: normalizeNewlines(document.getElementById("cfgPhone").value).trim(),
+                about: normalizeNewlines(document.getElementById("cfgAbout").value).trim()
+            };
+
+            const { error } = await supabaseClient
+                .from(CAFE_TABLE)
+                .upsert(updated, { onConflict: "id" });
+
+            if (error) {
+                console.error("Error saving cafe info:", error);
+                alert("Error saving cafe info: " + error.message);
+                return;
+            }
+
+            cafeInfo = {
+                address: updated.address,
+                hours: updated.hours,
+                email: updated.email,
+                phone: updated.phone,
+                about: updated.about
+            };
+            applyCafeInfoToDOM();
+
+            const msg = document.getElementById("cafeSavedMsg");
+            msg.style.display = "inline";
+            setTimeout(() => { msg.style.display = "none"; }, 2500);
+        }
+
+        async function resetCafeInfo() {
+            const { error } = await supabaseClient
+                .from(CAFE_TABLE)
+                .upsert({ id: 1, ...defaultCafeInfo }, { onConflict: "id" });
+
+            if (error) {
+                console.error("Error resetting cafe info:", error);
+                alert("Error resetting cafe info: " + error.message);
+                return;
+            }
+
+            cafeInfo = { ...defaultCafeInfo };
+            applyCafeInfoToDOM();
+            populateCafeInfoForm();
+        }
+
+        async function loadReviewsFromCloud() {
+            const { data, error } = await supabaseClient
+                .from(REVIEWS_TABLE)
+                .select("*")
+                .order("id", { ascending: false });
+
+            if (!error && data && data.length > 0) {
+                reviewsList = data.map(fromReviewRow);
+            }
+            renderPublicReviews();
+            renderAdminReviewsList();
+        }
+
+        function getReviewSourceLabel(url) {
+            const lower = (url || "").toLowerCase();
+            if (lower.includes("foodpanda")) {
+                return { platform: "Posted on Foodpanda", action: "Verify on Foodpanda ↗" };
+            }
+            return { platform: "Posted on Google", action: "Verify on Google ↗" };
+        }
+
+        function renderPublicReviews() {
+            const grid = document.getElementById("reviewsGrid");
+            const visibleReviews = reviewsList.filter(r => r.visible !== false);
+
+            if (visibleReviews.length === 0) {
+                grid.innerHTML = `<p style="color:#4D4823; font-style:italic;">No reviews currently displayed.</p>`;
+                return;
+            }
+
+            grid.innerHTML = visibleReviews.map(rev => {
+                const sourceInfo = getReviewSourceLabel(rev.url);
+                return `
+                    <a href="${escapeHTML(rev.url || 'https://www.google.com/maps/search/?api=1&query=Kape+Hapon+Pulanglupa+Uno+Las+Pinas')}" target="_blank" rel="noopener noreferrer"
+                        class="review-card" title="Click to verify review source">
+                        <div>
+                            <div class="review-card-top">
+                                <div class="reviewer-meta">
+                                    <div class="reviewer-avatar" style="background: ${escapeHTML(rev.avatarBg || '#EE7A42')};">${escapeHTML(rev.initial || rev.author.charAt(0).toUpperCase())}</div>
+                                    <div>
+                                        <div class="reviewer-name">${escapeHTML(rev.author)}</div>
+                                        <div class="review-date">${escapeHTML(rev.date)}</div>
+                                    </div>
+                                </div>
+                                <span class="stars-gold">${escapeHTML(rev.stars)}</span>
+                            </div>
+                            <p class="review-text" style="margin-top: 12px;">${formatMultiline(rev.text)}</p>
+                        </div>
+                        <div class="review-verified-footer">
+                            <span>${sourceInfo.platform}</span>
+                            <span style="color: #EE7A42;">${sourceInfo.action}</span>
+                        </div>
+                    </a>
+                `;
+            }).join("");
+        }
+
+        function renderAdminReviewsList() {
+            const list = document.getElementById("adminReviewsList");
+            if (reviewsList.length === 0) {
+                list.innerHTML = `<p style="text-align:center; color:#4D4823; padding:15px;">No reviews in list.</p>`;
+                return;
+            }
+
+            list.innerHTML = reviewsList.map(rev => `
+                <div class="admin-item ${rev.visible === false ? 'is-sold-out' : ''}">
+                    <div class="admin-item-content">
+                        <div class="admin-item-info">
+                            <h5>${escapeHTML(rev.author)} <span class="stars-gold">${escapeHTML(rev.stars)}</span> <small style="color:#7A7245;">(${escapeHTML(rev.date)})</small></h5>
+                            <p>${formatMultiline(rev.text)}</p>
+                            <p style="font-size:11px; color:#EE7A42; margin-top:4px; word-break:break-all;">Link: <a href="${escapeHTML(rev.url)}" target="_blank" rel="noopener noreferrer" style="color:#EE7A42;">${escapeHTML(rev.url)}</a></p>
+                        </div>
+                    </div>
+                    <div class="admin-item-actions">
+                        <button class="btn-stock ${rev.visible !== false ? 'in-stock' : 'out-of-stock'}" onclick="toggleReviewVisibility(${rev.id})">
+                            ${rev.visible !== false ? 'Shown' : 'Hidden'}
+                        </button>
+                        <button class="btn-delete" onclick="deleteReviewItem(${rev.id})">Delete</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        async function addFeaturedReview(event) {
+            event.preventDefault();
+            const author = document.getElementById("revAuthor").value.trim();
+            const date = document.getElementById("revDate").value.trim();
+            const stars = document.getElementById("revStars").value;
+            const url = document.getElementById("revUrl").value.trim();
+            const text = normalizeNewlines(document.getElementById("revText").value).trim();
+            const nextId = reviewsList.length > 0 ? Math.max(...reviewsList.map(r => r.id)) + 1 : 1;
+
+            const newRev = {
+                id: nextId,
+                author,
+                initial: author.charAt(0).toUpperCase() || "G",
+                avatarBg: "#612616",
+                date,
+                stars,
+                text,
+                url: url || "https://www.google.com/maps/search/?api=1&query=Kape+Hapon+Pulanglupa+Uno+Las+Pinas",
+                visible: true
+            };
+
+            const { error } = await supabaseClient
+                .from(REVIEWS_TABLE)
+                .insert([toReviewRow(newRev)]);
+
+            if (error) {
+                console.error("Error adding review:", error);
+                alert("Error adding review: " + error.message);
+                return;
+            }
+
+            document.getElementById("reviewForm").reset();
+            await loadReviewsFromCloud();
+        }
+
+        async function toggleReviewVisibility(id) {
+            const target = reviewsList.find(r => r.id === id);
+            if (!target) return;
+            const nextVisible = target.visible === false ? true : false;
+
+            const { error } = await supabaseClient
+                .from(REVIEWS_TABLE)
+                .update({ visible: nextVisible })
+                .eq("id", id);
+
+            if (error) {
+                console.error("Error toggling review visibility:", error);
+                return;
+            }
+            await loadReviewsFromCloud();
+        }
+
+        async function deleteReviewItem(id) {
+            const { error } = await supabaseClient
+                .from(REVIEWS_TABLE)
+                .delete()
+                .eq("id", id);
+
+            if (error) {
+                console.error("Error deleting review:", error);
+                return;
+            }
+            await loadReviewsFromCloud();
+        }
+
+        async function resetDefaultReviews() {
+            await supabaseClient.from(REVIEWS_TABLE).delete().neq("id", 0);
+            const rows = defaultReviews.map(toReviewRow);
+            const { error } = await supabaseClient.from(REVIEWS_TABLE).insert(rows);
+            if (error) {
+                console.error("Error resetting reviews:", error);
+                return;
+            }
+            await loadReviewsFromCloud();
+        }
+
+        function switchAdminTab(tabName) {
+            document.getElementById("adminMenuTab").style.display = tabName === "menu" ? "block" : "none";
+            document.getElementById("adminCafeTab").style.display = tabName === "cafe" ? "block" : "none";
+            document.getElementById("adminReviewsTab").style.display = tabName === "reviews" ? "block" : "none";
+
+            document.getElementById("tabMenuBtn").classList.toggle("active", tabName === "menu");
+            document.getElementById("tabCafeBtn").classList.toggle("active", tabName === "cafe");
+            document.getElementById("tabReviewsBtn").classList.toggle("active", tabName === "reviews");
+
+            if (tabName === "cafe") populateCafeInfoForm();
+            if (tabName === "reviews") renderAdminReviewsList();
+        }
+
+        const mainHeader = document.getElementById("mainHeader");
+
+        document.querySelectorAll('a[href^="#"]').forEach(link => {
+            link.addEventListener("click", function (e) {
+                const targetId = this.getAttribute("href");
+                if (targetId === "#top") {
+                    e.preventDefault();
+                    window.scrollTo({
+                        top: 0,
+                        behavior: "smooth"
+                    });
+                    return;
+                }
+                const targetEl = document.querySelector(targetId);
+                if (targetEl) {
+                    e.preventDefault();
+                    const headerHeight = mainHeader ? mainHeader.offsetHeight : 70;
+                    const targetTop = targetEl.getBoundingClientRect().top + window.scrollY - headerHeight - -20;
+                    window.scrollTo({
+                        top: targetTop,
+                        behavior: "smooth"
+                    });
+                }
+            });
+        });
+
+        /* --- KAPE HAPON MENU ITEMS --- */
+        const PLACEHOLDER_IMG = "image/transparent-logo.png";
+
+        const defaultMenu = [
+            { id: 1, name: "Spanish Latte", category: "Hot Coffee", desc: "Espresso blended with milk and sweetened condensed milk.", price: 140, img: PLACEHOLDER_IMG, isFavorite: true, inStock: true },
+            { id: 2, name: "Sea Salt Spanish Latte", category: "Iced Drinks", desc: "Sweet and creamy Spanish latte topped with sea salt cream foam.", price: 155, img: PLACEHOLDER_IMG, isFavorite: true, inStock: true },
+            { id: 3, name: "Sea Salt Latte", category: "Iced Drinks", desc: "Iced coffee and milk topped with savory sea salt foam.", price: 145, img: PLACEHOLDER_IMG, isFavorite: false, inStock: true },
+            { id: 4, name: "Hazelnut", category: "Iced Drinks", desc: "Coffee drink infused with sweet roasted hazelnut flavor.", price: 145, img: PLACEHOLDER_IMG, isFavorite: false, inStock: true },
+            { id: 5, name: "Barista Blend", category: "Hot Coffee", desc: "House specialty brewed coffee.", price: 125, img: PLACEHOLDER_IMG, isFavorite: true, inStock: true },
+            { id: 6, name: "Americano", category: "Hot Coffee", desc: "Espresso with hot water.", price: 110, img: PLACEHOLDER_IMG, isFavorite: false, inStock: true },
+            { id: 7, name: "White Chocolate Mocha", category: "Iced Drinks", desc: "White chocolate with espresso and milk.", price: 150, img: PLACEHOLDER_IMG, isFavorite: false, inStock: true },
+            { id: 8, name: "Matcha Freddo Cappuccino", category: "Iced Drinks", desc: "Chilled frothy cappuccino style drink with matcha and coffee.", price: 160, img: PLACEHOLDER_IMG, isFavorite: true, inStock: true },
+            { id: 9, name: "Matcha Latte", category: "Tea", desc: "Matcha green tea with milk.", price: 145, img: PLACEHOLDER_IMG, isFavorite: true, inStock: true },
+            { id: 10, name: "Iced Caramel Macchiato", category: "Iced Drinks", desc: "Milk, vanilla, espresso, and caramel drizzle.", price: 150, img: PLACEHOLDER_IMG, isFavorite: false, inStock: true },
+            { id: 11, name: "Strawberry Milk", category: "Iced Drinks", desc: "Strawberry and creamy milk.", price: 135, img: PLACEHOLDER_IMG, isFavorite: true, inStock: true },
+            { id: 12, name: "Chocolate", category: "Iced Drinks", desc: "Rich chocolate drink.", price: 130, img: PLACEHOLDER_IMG, isFavorite: false, inStock: true },
+            { id: 13, name: "Big Breakfast", category: "Food", desc: "Hearty breakfast meal served at Kape Hapon.", price: 195, img: PLACEHOLDER_IMG, isFavorite: true, inStock: true },
+            { id: 14, name: "OG Carbonara", category: "Food", desc: "Creamy carbonara pasta dish.", price: 175, img: PLACEHOLDER_IMG, isFavorite: true, inStock: true },
+            { id: 15, name: "Chicken Alfredo", category: "Food", desc: "Creamy white sauce pasta with chicken.", price: 185, img: PLACEHOLDER_IMG, isFavorite: false, inStock: true },
+            { id: 16, name: "Cheesy Quesadilla", category: "Snacks & Pastries", desc: "Toasted tortilla filled with melted cheese.", price: 145, img: PLACEHOLDER_IMG, isFavorite: false, inStock: true },
+            { id: 17, name: "Pizzadilla", category: "Snacks & Pastries", desc: "Quesadilla-style snack with pizza toppings.", price: 155, img: PLACEHOLDER_IMG, isFavorite: false, inStock: true },
+            { id: 18, name: "Cheesy Nachos", category: "Snacks & Pastries", desc: "Crispy chips with cheese sauce and toppings.", price: 140, img: PLACEHOLDER_IMG, isFavorite: false, inStock: true },
+            { id: 19, name: "Croffle", category: "Snacks & Pastries", desc: "Croissant pressed in a waffle iron.", price: 115, img: PLACEHOLDER_IMG, isFavorite: true, inStock: true },
+            { id: 20, name: "Mochi", category: "Snacks & Pastries", desc: "Chewy sweet snack with filling.", price: 85, img: PLACEHOLDER_IMG, isFavorite: false, inStock: true }
+        ];
+
+        let menuItems = [];
+        let isAuthenticated = sessionStorage.getItem("kapeHaponAdminAuth") === "true";
+        let currentCustomerFilter = "All";
+        let currentAdminFilter = "All";
+        let searchQuery = "";
+
+        function toDbRow(item) {
+            return {
+                id: item.id,
+                name: item.name,
+                category: item.category,
+                desc: normalizeNewlines(item.desc),
+                price: item.price,
+                img: item.img,
+                is_favorite: Boolean(item.isFavorite),
+                in_stock: item.inStock !== false
+            };
+        }
+
+        function fromDbRow(row) {
+            return {
+                id: row.id,
+                name: row.name,
+                category: row.category || "Hot Coffee",
+                desc: normalizeNewlines(row.desc || ""),
+                price: row.price,
+                img: row.img || PLACEHOLDER_IMG,
+                isFavorite: Boolean(row.is_favorite),
+                inStock: row.in_stock !== false
+            };
+        }
+
+        async function syncDefaultMenuToCloud() {
+            const rows = defaultMenu.map(toDbRow);
+            const { error } = await supabaseClient
+                .from(TABLE_NAME)
+                .upsert(rows, { onConflict: "id" });
+
+            if (error) {
+                console.error("Supabase sync error:", error);
+            }
+        }
+
+        async function loadMenuFromCloud(syncDefaults = false) {
+            if (syncDefaults) {
+                await syncDefaultMenuToCloud();
+            }
+
+            const { data, error } = await supabaseClient
+                .from(TABLE_NAME)
+                .select("*")
+                .order("id", { ascending: true });
+
+            if (error) {
+                console.error("Supabase load error:", error);
+                if (menuItems.length === 0) {
+                    menuItems = [...defaultMenu];
+                }
+            } else if (data && data.length > 0) {
+                menuItems = data.map(fromDbRow);
+            } else {
+                menuItems = [...defaultMenu];
+                await syncDefaultMenuToCloud();
+            }
+
+            renderPublicMenu();
+            renderFavesGallery();
+            renderAdminList();
+        }
+
+        supabaseClient
+            .channel("menu-realtime")
+            .on("postgres_changes", { event: "*", schema: "public", table: TABLE_NAME }, () => {
+                loadMenuFromCloud(false);
+            })
+            .subscribe();
+
+        supabaseClient
+            .channel("cafe-info-realtime")
+            .on("postgres_changes", { event: "*", schema: "public", table: CAFE_TABLE }, () => {
+                loadCafeInfoFromCloud();
+            })
+            .subscribe();
+
+        supabaseClient
+            .channel("reviews-realtime")
+            .on("postgres_changes", { event: "*", schema: "public", table: REVIEWS_TABLE }, () => {
+                loadReviewsFromCloud();
+            })
+            .subscribe();
+
+        function setCustomerFilter(category, btnElement) {
+            currentCustomerFilter = category;
+            document.querySelectorAll("#customerFilterTabs .filter-btn").forEach(btn => btn.classList.remove("active"));
+            btnElement.classList.add("active");
+            renderPublicMenu();
+        }
+
+        function handleSearch(value) {
+            searchQuery = value.trim().toLowerCase();
+            renderPublicMenu();
+        }
+
+        function setAdminFilter(category, btnElement) {
+            currentAdminFilter = category;
+            document.querySelectorAll("#adminFilterTabs .filter-btn").forEach(btn => btn.classList.remove("active"));
+            btnElement.classList.add("active");
+            renderAdminList();
+        }
+
+        async function toggleFavorite(id) {
+            const item = menuItems.find(i => i.id === id);
+            if (!item) return;
+
+            const newVal = !item.isFavorite;
+            item.isFavorite = newVal;
+            renderFavesGallery();
+            renderAdminList();
+
+            const { error } = await supabaseClient
+                .from(TABLE_NAME)
+                .update({ is_favorite: newVal })
+                .eq("id", id);
+
+            if (error) {
+                console.error("Error updating favorite:", error);
+                loadMenuFromCloud(false);
+            }
+        }
+
+        async function toggleStock(id) {
+            const item = menuItems.find(i => i.id === id);
+            if (!item) return;
+
+            const newVal = item.inStock === false ? true : false;
+            item.inStock = newVal;
+            renderPublicMenu();
+            renderFavesGallery();
+            renderAdminList();
+
+            const { error } = await supabaseClient
+                .from(TABLE_NAME)
+                .update({ in_stock: newVal })
+                .eq("id", id);
+
+            if (error) {
+                console.error("Error updating stock:", error);
+                loadMenuFromCloud(false);
+            }
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    const canvas = document.createElement("canvas");
+                    const maxDim = 500;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height && width > maxDim) {
+                        height *= maxDim / width;
+                        width = maxDim;
+                    } else if (height > maxDim) {
+                        width *= maxDim / height;
+                        height = maxDim;
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext("2d");
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.8);
+                    document.getElementById("drinkImg").value = compressedDataUrl;
+                    updateImagePreview(compressedDataUrl);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updateImagePreview(src) {
+            const preview = document.getElementById("formImgPreview");
+            if (src && src.trim() !== "") {
+                preview.src = src;
+                preview.style.display = "block";
+            } else {
+                preview.style.display = "none";
+            }
+        }
+
+        function renderFlipCardHTML(item) {
+            const isAvailable = item.inStock !== false;
+            return `
+                <div class="flip-card ${!isAvailable ? 'sold-out' : ''}" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            ${!isAvailable ? '<span class="sold-out-ribbon">SOLD OUT</span>' : ''}
+                            <img src="${escapeHTML(item.img)}" alt="${escapeHTML(item.name)}" onerror="this.src='${PLACEHOLDER_IMG}'">
+                            <span class="item-title">${escapeHTML(item.name)}</span>
+                        </div>
+                        <div class="flip-card-back">
+                            <div>
+                                <div class="card-back-header">
+                                    <h4>${escapeHTML(item.name)}</h4>
+                                    <span class="category-badge">${escapeHTML(item.category || 'Hot Coffee')}</span>
+                                </div>
+                                <p>${formatMultiline(item.desc)}</p>
+                            </div>
+                            <div class="card-back-footer">
+                                <span class="price">₱${item.price}</span>
+                                ${isAvailable
+                                    ? `<a href="${FOODPANDA_STORE_URL}" target="_blank" rel="noopener noreferrer" class="card-foodpanda-link" title="Order ${escapeHTML(item.name)} on Foodpanda" onclick="event.stopPropagation()">Foodpanda ↗</a>`
+                                    : '<span class="status-tag-out">Sold Out</span>'}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPublicMenu() {
+            const grid = document.getElementById("menuGrid");
+            const filtered = menuItems.filter(item => {
+                const matchesCategory = currentCustomerFilter === "All" || item.category === currentCustomerFilter;
+                const matchesSearch = !searchQuery ||
+                    item.name.toLowerCase().includes(searchQuery) ||
+                    item.desc.toLowerCase().includes(searchQuery) ||
+                    (item.category && item.category.toLowerCase().includes(searchQuery));
+                return matchesCategory && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<p style="color:#4D4823; font-style:italic; padding:20px;">No matching items found.</p>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => renderFlipCardHTML(item)).join("");
+        }
+
+        function renderFavesGallery() {
+            const container = document.getElementById("favesContainer");
+            const favorites = menuItems.filter(item => item.isFavorite);
+
+            if (favorites.length === 0) {
+                container.innerHTML = `<p style="color:#4D4823; font-style:italic; padding: 20px;">No house favourites marked yet. Use the heart icon in the Admin panel to add items here!</p>`;
+                return;
+            }
+
+            container.innerHTML = favorites.map(item => renderFlipCardHTML(item)).join("");
+        }
+
+        function renderAdminList() {
+            const list = document.getElementById("adminDrinkList");
+            const filtered = currentAdminFilter === "All"
+                ? menuItems
+                : menuItems.filter(item => item.category === currentAdminFilter);
+
+            if (filtered.length === 0) {
+                list.innerHTML = `<p style="text-align:center; color:#4D4823; padding:15px;">No items in this category.</p>`;
+                return;
+            }
+
+            list.innerHTML = filtered.map(item => {
+                const isAvailable = item.inStock !== false;
+                return `
+                    <div class="admin-item ${!isAvailable ? 'is-sold-out' : ''}">
+                        <div class="admin-item-content">
+                            <img src="${escapeHTML(item.img)}" class="admin-item-thumb" alt="" onerror="this.src='${PLACEHOLDER_IMG}'">
+                            <div class="admin-item-info">
+                                <h5>
+                                    ${escapeHTML(item.name)} — <span style="color:#EE7A42;">₱${item.price}</span>
+                                    <span class="category-badge">${escapeHTML(item.category || 'Hot Coffee')}</span>
+                                </h5>
+                                <p>${formatMultiline(item.desc)}</p>
+                            </div>
+                        </div>
+                        <div class="admin-item-actions">
+                            <button class="btn-stock ${isAvailable ? 'in-stock' : 'out-of-stock'}" title="Toggle Availability" onclick="toggleStock(${item.id})">
+                                ${isAvailable ? 'In Stock' : 'Sold Out'}
+                            </button>
+                            <button class="btn-fav ${item.isFavorite ? 'active' : ''}" title="Toggle Favourite" onclick="toggleFavorite(${item.id})">♥</button>
+                            <button class="btn-edit" onclick="editDrink(${item.id})">Edit</button>
+                            <button class="btn-delete" onclick="deleteDrink(${item.id})">Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function openAdminModal() {
+            document.getElementById("adminModal").classList.add("active");
+            updateAuthViewState();
+        }
+
+        function updateAuthViewState() {
+            if (isAuthenticated) {
+                document.getElementById("adminLoginSection").style.display = "none";
+                document.getElementById("adminDashboard").style.display = "block";
+                document.getElementById("logoutBtn").style.display = "inline-block";
+                renderAdminList();
+            } else {
+                document.getElementById("adminLoginSection").style.display = "flex";
+                document.getElementById("adminDashboard").style.display = "none";
+                document.getElementById("logoutBtn").style.display = "none";
+                document.getElementById("adminPinInput").value = "";
+                document.getElementById("pinError").style.display = "none";
+            }
+        }
+
+        function closeAdminModal() {
+            document.getElementById("adminModal").classList.remove("active");
+            resetForm();
+        }
+
+        function checkPin() {
+            const pin = document.getElementById("adminPinInput").value;
+            if (pin === "1234") {
+                isAuthenticated = true;
+                sessionStorage.setItem("kapeHaponAdminAuth", "true");
+                updateAuthViewState();
+            } else {
+                document.getElementById("pinError").style.display = "block";
+            }
+        }
+
+        function logoutAdmin() {
+            isAuthenticated = false;
+            sessionStorage.removeItem("kapeHaponAdminAuth");
+            updateAuthViewState();
+        }
+
+        async function saveDrink(event) {
+            event.preventDefault();
+            const submitBtn = document.getElementById("submitBtn");
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Saving...";
+
+            const id = document.getElementById("editDrinkId").value;
+            const name = document.getElementById("drinkName").value.trim();
+            const price = parseFloat(document.getElementById("drinkPrice").value);
+            const category = document.getElementById("drinkCategory").value;
+            const img = document.getElementById("drinkImg").value.trim();
+            const desc = normalizeNewlines(document.getElementById("drinkDesc").value).trim();
+
+            if (id) {
+                const { error } = await supabaseClient
+                    .from(TABLE_NAME)
+                    .update({ name, price, category, img, desc })
+                    .eq("id", Number(id));
+
+                if (error) {
+                    console.error("Error updating item:", error);
+                    alert("Error updating item: " + error.message);
+                }
+            } else {
+                const newId = menuItems.length > 0 ? Math.max(...menuItems.map(i => i.id)) + 1 : 1;
+                const { error } = await supabaseClient
+                    .from(TABLE_NAME)
+                    .insert([toDbRow({ id: newId, name, price, category, img, desc, isFavorite: false, inStock: true })]);
+
+                if (error) {
+                    console.error("Error adding item:", error);
+                    alert("Error adding item: " + error.message);
+                }
+            }
+
+            submitBtn.disabled = false;
+            resetForm();
+            await loadMenuFromCloud(false);
+        }
+
+        function editDrink(id) {
+            const item = menuItems.find(i => i.id === id);
+            if (!item) return;
+
+            document.getElementById("editDrinkId").value = item.id;
+            document.getElementById("drinkName").value = item.name;
+            document.getElementById("drinkPrice").value = item.price;
+            document.getElementById("drinkCategory").value = item.category || "Hot Coffee";
+            document.getElementById("drinkImg").value = item.img;
+            document.getElementById("drinkDesc").value = item.desc;
+            updateImagePreview(item.img);
+
+            document.getElementById("submitBtn").textContent = "Update Item";
+            document.getElementById("cancelEditBtn").style.display = "inline-block";
+            document.getElementById("drinkName").focus();
+        }
+
+        async function deleteDrink(id) {
+            if (confirm("Are you sure you want to remove this item from the menu?")) {
+                const { error } = await supabaseClient
+                    .from(TABLE_NAME)
+                    .delete()
+                    .eq("id", id);
+
+                if (error) {
+                    console.error("Error deleting item:", error);
+                    alert("Error deleting item: " + error.message);
+                }
+                await loadMenuFromCloud(false);
+            }
+        }
+
+        function resetForm() {
+            document.getElementById("drinkForm").reset();
+            document.getElementById("editDrinkId").value = "";
+            document.getElementById("submitBtn").textContent = "Add Item";
+            document.getElementById("cancelEditBtn").style.display = "none";
+            document.getElementById("formImgPreview").style.display = "none";
+        }
+
+        async function resetDefaultMenu() {
+            if (confirm("Reset the menu back to the default items?")) {
+                await supabaseClient.from(TABLE_NAME).delete().neq("id", 0);
+                const rows = defaultMenu.map(toDbRow);
+                await supabaseClient.from(TABLE_NAME).insert(rows);
+                await loadMenuFromCloud(false);
+            }
+        }
+
+        // Initial cloud fetch on page load
+        loadCafeInfoFromCloud();
+        loadReviewsFromCloud();
+        loadMenuFromCloud(false);
+    </script>
+
+</body>
+
+</html>
