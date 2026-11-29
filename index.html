@@ -482,6 +482,26 @@
             white-space: nowrap;
         }
 
+        .source-badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+
+        .source-badge.fp {
+            background: #FCE4EC;
+            color: #B30B52;
+            border: 1px solid #F48FB1;
+        }
+
+        .source-badge.google {
+            background: #E8F0FE;
+            color: #1A56DB;
+            border: 1px solid #A4CAFE;
+        }
+
         .flip-card-back p {
             font-size: 13px;
             line-height: 1.4;
@@ -607,6 +627,10 @@
             gap: 12px;
             box-shadow: 0 4px 15px rgba(97, 38, 22, 0.06);
             min-width: 0;
+        }
+
+        .platform-rating-card.foodpanda-card {
+            border-color: #EBB969;
         }
 
         .google-score-group {
@@ -1598,12 +1622,16 @@
                     <form class="admin-form" id="reviewForm" onsubmit="addFeaturedReview(event)">
                         <input type="text" id="revAuthor" placeholder="Reviewer Name" required>
                         <input type="text" id="revDate" placeholder="Date (e.g., 2 months ago)" value="Recent" required>
-                        <select id="revStars">
+                        <select id="revSource" aria-label="Review Platform">
+                            <option value="Google">Google</option>
+                            <option value="Foodpanda">Foodpanda (FP)</option>
+                        </select>
+                        <select id="revStars" class="full-span-input" aria-label="Star Rating">
                             <option value="★★★★★">★★★★★ (5)</option>
                             <option value="★★★★☆">★★★★☆ (4)</option>
                             <option value="★★★☆☆">★★★☆☆ (3)</option>
                         </select>
-                        <input type="url" id="revUrl" class="full-span-input" placeholder="Verification Link (e.g., https://maps.app.goo.gl/... or https://www.foodpanda.ph/...)" required>
+                        <input type="url" id="revUrl" class="full-span-input" placeholder="Verification Link (optional — defaults to selected platform)">
                         <textarea id="revText" class="desc-box" placeholder="Customer feedback excerpt (Enter or \n for line breaks)..." required></textarea>
                         <div class="form-actions">
                             <button type="submit" class="btn-primary">Add Highlighted Review</button>
@@ -1625,6 +1653,7 @@
         const CAFE_TABLE = "cafe_info";
         const REVIEWS_TABLE = "reviews";
         const FOODPANDA_STORE_URL = "https://www.foodpanda.ph/restaurant/wmx4/kape-hapon";
+        const GOOGLE_MAPS_SEARCH_URL = "https://www.google.com/maps/search/?api=1&query=Kape+Hapon+Pulanglupa+Uno+Las+Pinas";
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
         function escapeHTML(str) {
@@ -1685,6 +1714,7 @@
                 avatarBg: "#EE7A42",
                 date: "2 months ago",
                 stars: "★★★★★",
+                source: "Google",
                 text: "\"Kape Hapon is a small cutesy cafe that serves pasta and coffee (and other meals) at an affordable price. The carbonara was quite sweet for my liking but not bad for it's price. My sea salt spanish latte tasted really good. The location is road side, so expect some noise from the cars passing by.\"",
                 url: "https://maps.app.goo.gl/CjfDY5cWEn8xKBpBA",
                 visible: true
@@ -1696,6 +1726,7 @@
                 avatarBg: "#612616",
                 date: "a year ago",
                 stars: "★★★★★",
+                source: "Google",
                 text: "\"The place is very cozy and nice. I want to own something like this in the future. Haha. The drinks were delicious. I loved their strawberry milk. Their pasta has a big serving so you can probably share it with another person. I’d prefer a little bit more sodium in the pasta, though. But I’ll definitely come back to try other dishes!\"",
                 url: "https://maps.app.goo.gl/XjemHQLqn2LAwwft9",
                 visible: true
@@ -1707,16 +1738,46 @@
                 avatarBg: "#D9822B",
                 date: "Edited 5 months ago",
                 stars: "★★★★★",
+                source: "Google",
                 text: "\"I tried the kape sua da and i like it 10/10. Then the food Tuna Mushroom wrap 10/10. That's no joke. Take note There is also delivery via food panda.\"",
                 url: "https://maps.app.goo.gl/XoaXup4o6zWsyiwC8",
                 visible: true
             }
         ];
 
+        const SOURCE_TAG_PREFIX = "";
+        const GOOGLE_TAG_PREFIX = "";
+
+        function encodeSourceInText(text, source) {
+            const cleaned = normalizeNewlines(text)
+                .replace(/^\[source:(foodpanda|google)\]\n?/i, "")
+                .trim();
+            return source === "Foodpanda" ? `${SOURCE_TAG_PREFIX}\n${cleaned}` : `${GOOGLE_TAG_PREFIX}\n${cleaned}`;
+        }
+
+        function decodeSourceAndText(rawText, url) {
+            const normalized = normalizeNewlines(rawText || "");
+            const match = normalized.match(/^\\n?/i);
+            let source = null;
+            let text = normalized;
+
+            if (match) {
+                source = match[1].toLowerCase() === "foodpanda" ? "Foodpanda" : "Google";
+                text = normalized.slice(match[0].length);
+            } else if ((url || "").toLowerCase().includes("foodpanda")) {
+                source = "Foodpanda";
+            } else {
+                source = "Google";
+            }
+
+            return { source, text };
+        }
+
         let cafeInfo = { ...defaultCafeInfo };
         let reviewsList = [...defaultReviews];
 
         function fromReviewRow(row) {
+            const decoded = decodeSourceAndText(row.review_text || "", row.url || "");
             return {
                 id: row.id,
                 author: row.author,
@@ -1724,8 +1785,9 @@
                 avatarBg: row.avatar_bg || "#EE7A42",
                 date: row.review_date || "Recent",
                 stars: row.stars || "★★★★★",
-                text: normalizeNewlines(row.review_text || ""),
-                url: row.url || "https://www.google.com/maps/search/?api=1&query=Kape+Hapon+Pulanglupa+Uno+Las+Pinas",
+                source: decoded.source,
+                text: decoded.text,
+                url: row.url || (decoded.source === "Foodpanda" ? `${FOODPANDA_STORE_URL}/reviews` : GOOGLE_MAPS_SEARCH_URL),
                 visible: row.visible !== false
             };
         }
@@ -1738,7 +1800,7 @@
                 avatar_bg: rev.avatarBg,
                 review_date: rev.date,
                 stars: rev.stars,
-                review_text: normalizeNewlines(rev.text),
+                review_text: encodeSourceInText(rev.text, rev.source),
                 url: rev.url,
                 visible: rev.visible !== false
             };
@@ -1850,12 +1912,22 @@
             renderAdminReviewsList();
         }
 
-        function getReviewSourceLabel(url) {
-            const lower = (url || "").toLowerCase();
-            if (lower.includes("foodpanda")) {
-                return { platform: "Posted on Foodpanda", action: "Verify on Foodpanda ↗" };
+        function getReviewSourceLabel(rev) {
+            const isFoodpanda = rev.source === "Foodpanda" || (rev.url || "").toLowerCase().includes("foodpanda");
+            if (isFoodpanda) {
+                return {
+                    badgeClass: "fp",
+                    badgeText: "Foodpanda",
+                    platform: "Posted on Foodpanda",
+                    action: "Verify on Foodpanda ↗"
+                };
             }
-            return { platform: "Posted on Google", action: "Verify on Google ↗" };
+            return {
+                badgeClass: "google",
+                badgeText: "Google",
+                platform: "Posted on Google",
+                action: "Verify on Google ↗"
+            };
         }
 
         function renderPublicReviews() {
@@ -1868,9 +1940,9 @@
             }
 
             grid.innerHTML = visibleReviews.map(rev => {
-                const sourceInfo = getReviewSourceLabel(rev.url);
+                const sourceInfo = getReviewSourceLabel(rev);
                 return `
-                    <a href="${escapeHTML(rev.url || 'https://www.google.com/maps/search/?api=1&query=Kape+Hapon+Pulanglupa+Uno+Las+Pinas')}" target="_blank" rel="noopener noreferrer"
+                    <a href="${escapeHTML(rev.url || GOOGLE_MAPS_SEARCH_URL)}" target="_blank" rel="noopener noreferrer"
                         class="review-card" title="Click to verify review source">
                         <div>
                             <div class="review-card-top">
@@ -1881,7 +1953,10 @@
                                         <div class="review-date">${escapeHTML(rev.date)}</div>
                                     </div>
                                 </div>
-                                <span class="stars-gold">${escapeHTML(rev.stars)}</span>
+                                <div style="display:flex; align-items:center; gap:6px;">
+                                    <span class="source-badge ${sourceInfo.badgeClass}">${sourceInfo.badgeText}</span>
+                                    <span class="stars-gold">${escapeHTML(rev.stars)}</span>
+                                </div>
                             </div>
                             <p class="review-text" style="margin-top: 12px;">${formatMultiline(rev.text)}</p>
                         </div>
@@ -1901,48 +1976,59 @@
                 return;
             }
 
-            list.innerHTML = reviewsList.map(rev => `
-                <div class="admin-item ${rev.visible === false ? 'is-sold-out' : ''}">
-                    <div class="admin-item-content">
-                        <div class="admin-item-info">
-                            <h5>${escapeHTML(rev.author)} <span class="stars-gold">${escapeHTML(rev.stars)}</span> <small style="color:#7A7245;">(${escapeHTML(rev.date)})</small></h5>
-                            <p>${formatMultiline(rev.text)}</p>
-                            <p style="font-size:11px; color:#EE7A42; margin-top:4px; word-break:break-all;">Link: <a href="${escapeHTML(rev.url)}" target="_blank" rel="noopener noreferrer" style="color:#EE7A42;">${escapeHTML(rev.url)}</a></p>
+            list.innerHTML = reviewsList.map(rev => {
+                const sourceInfo = getReviewSourceLabel(rev);
+                return `
+                    <div class="admin-item ${rev.visible === false ? 'is-sold-out' : ''}">
+                        <div class="admin-item-content">
+                            <div class="admin-item-info">
+                                <h5>
+                                    ${escapeHTML(rev.author)}
+                                    <span class="source-badge ${sourceInfo.badgeClass}">${sourceInfo.badgeText}</span>
+                                    <span class="stars-gold">${escapeHTML(rev.stars)}</span>
+                                    <small style="color:#7A7245;">(${escapeHTML(rev.date)})</small>
+                                </h5>
+                                <p>${formatMultiline(rev.text)}</p>
+                                <p style="font-size:11px; color:#EE7A42; margin-top:4px; word-break:break-all;">Link: <a href="${escapeHTML(rev.url)}" target="_blank" rel="noopener noreferrer" style="color:#EE7A42;">${escapeHTML(rev.url)}</a></p>
+                            </div>
+                        </div>
+                        <div class="admin-item-actions">
+                            <button class="btn-stock ${rev.visible !== false ? 'in-stock' : 'out-of-stock'}" onclick="toggleReviewVisibility(${rev.id})">
+                                ${rev.visible !== false ? 'Shown' : 'Hidden'}
+                            </button>
+                            <button class="btn-delete" onclick="deleteReviewItem(${rev.id})">Delete</button>
                         </div>
                     </div>
-                    <div class="admin-item-actions">
-                        <button class="btn-stock ${rev.visible !== false ? 'in-stock' : 'out-of-stock'}" onclick="toggleReviewVisibility(${rev.id})">
-                            ${rev.visible !== false ? 'Shown' : 'Hidden'}
-                        </button>
-                        <button class="btn-delete" onclick="deleteReviewItem(${rev.id})">Delete</button>
-                    </div>
-                </div>
-            `).join("");
+                `;
+            }).join("");
         }
 
         async function addFeaturedReview(event) {
             event.preventDefault();
             const author = document.getElementById("revAuthor").value.trim();
             const date = document.getElementById("revDate").value.trim();
+            const source = document.getElementById("revSource").value;
             const stars = document.getElementById("revStars").value;
-            const url = document.getElementById("revUrl").value.trim();
+            const rawUrl = document.getElementById("revUrl").value.trim();
             const text = normalizeNewlines(document.getElementById("revText").value).trim();
 
-            if (!confirm(`Add highlighted review by "${author}" (${stars})?`)) {
+            if (!confirm(`Add ${source} review by "${author}" (${stars})?`)) {
                 return;
             }
 
+            const defaultUrl = source === "Foodpanda" ? `${FOODPANDA_STORE_URL}/reviews` : GOOGLE_MAPS_SEARCH_URL;
             const nextId = reviewsList.length > 0 ? Math.max(...reviewsList.map(r => r.id)) + 1 : 1;
 
             const newRev = {
                 id: nextId,
                 author,
                 initial: author.charAt(0).toUpperCase() || "G",
-                avatarBg: "#612616",
+                avatarBg: source === "Foodpanda" ? "#D70F64" : "#612616",
                 date,
                 stars,
+                source,
                 text,
-                url: url || "https://www.google.com/maps/search/?api=1&query=Kape+Hapon+Pulanglupa+Uno+Las+Pinas",
+                url: rawUrl || defaultUrl,
                 visible: true
             };
 
@@ -1957,6 +2043,7 @@
             }
 
             document.getElementById("reviewForm").reset();
+            document.getElementById("revSource").value = source;
             await loadReviewsFromCloud();
         }
 
@@ -2041,7 +2128,7 @@
                 if (targetEl) {
                     e.preventDefault();
                     const headerHeight = mainHeader ? mainHeader.offsetHeight : 70;
-                    const targetTop = targetEl.getBoundingClientRect().top + window.scrollY - headerHeight - 10;
+                    const targetTop = targetEl.getBoundingClientRect().top + window.scrollY - headerHeight - 20;
                     window.scrollTo({
                         top: Math.max(0, targetTop),
                         behavior: "smooth"
