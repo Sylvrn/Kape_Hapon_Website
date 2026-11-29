@@ -1745,32 +1745,34 @@
             }
         ];
 
-        const SOURCE_TAG_PREFIX = "";
-        const GOOGLE_TAG_PREFIX = "";
+        const FP_PREFIX = "[FP_REVIEW]";
 
         function encodeSourceInText(text, source) {
             const cleaned = normalizeNewlines(text)
-                .replace(/^\[source:(foodpanda|google)\]\n?/i, "")
+                .replace(/^\[FP_REVIEW\]\s*\n?/i, "")
+                .replace(/^\[GOOGLE_REVIEW\]\s*\n?/i, "")
                 .trim();
-            return source === "Foodpanda" ? `${SOURCE_TAG_PREFIX}\n${cleaned}` : `${GOOGLE_TAG_PREFIX}\n${cleaned}`;
+            return source === "Foodpanda" ? `${FP_PREFIX}\n${cleaned}` : cleaned;
         }
 
         function decodeSourceAndText(rawText, url) {
             const normalized = normalizeNewlines(rawText || "");
-            const match = normalized.match(/^\\n?/i);
-            let source = null;
-            let text = normalized;
-
-            if (match) {
-                source = match[1].toLowerCase() === "foodpanda" ? "Foodpanda" : "Google";
-                text = normalized.slice(match[0].length);
-            } else if ((url || "").toLowerCase().includes("foodpanda")) {
-                source = "Foodpanda";
-            } else {
-                source = "Google";
+            if (/^\[FP_REVIEW\]/i.test(normalized)) {
+                return {
+                    source: "Foodpanda",
+                    text: normalized.replace(/^\[FP_REVIEW\]\s*\n?/i, "")
+                };
             }
-
-            return { source, text };
+            if (/^\[GOOGLE_REVIEW\]/i.test(normalized)) {
+                return {
+                    source: "Google",
+                    text: normalized.replace(/^\[GOOGLE_REVIEW\]\s*\n?/i, "")
+                };
+            }
+            if ((url || "").toLowerCase().includes("foodpanda")) {
+                return { source: "Foodpanda", text: normalized };
+            }
+            return { source: "Google", text: normalized };
         }
 
         let cafeInfo = { ...defaultCafeInfo };
@@ -1782,7 +1784,7 @@
                 id: row.id,
                 author: row.author,
                 initial: row.initial || (row.author ? row.author.charAt(0).toUpperCase() : "G"),
-                avatarBg: row.avatar_bg || "#EE7A42",
+                avatarBg: row.avatar_bg || (decoded.source === "Foodpanda" ? "#D70F64" : "#EE7A42"),
                 date: row.review_date || "Recent",
                 stars: row.stars || "★★★★★",
                 source: decoded.source,
@@ -2128,7 +2130,7 @@
                 if (targetEl) {
                     e.preventDefault();
                     const headerHeight = mainHeader ? mainHeader.offsetHeight : 70;
-                    const targetTop = targetEl.getBoundingClientRect().top + window.scrollY - headerHeight - 20;
+                    const targetTop = targetEl.getBoundingClientRect().top + window.scrollY - headerHeight - 10;
                     window.scrollTo({
                         top: Math.max(0, targetTop),
                         behavior: "smooth"
