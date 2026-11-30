@@ -482,6 +482,17 @@
             white-space: nowrap;
         }
 
+        .hidden-menu-badge {
+            background: #FDECEA;
+            color: #962D22;
+            border: 1px solid #E6B0AA;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+
         .source-badge {
             font-size: 10px;
             font-weight: 700;
@@ -582,6 +593,13 @@
             background: #F5EBD6;
             line-height: 0;
             max-width: 100%;
+            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .location-map-frame:hover {
+            transform: translateY(-2px);
+            border-color: #EE7A42;
+            box-shadow: 0 6px 18px rgba(97, 38, 22, 0.14);
         }
 
         .location-map-frame img {
@@ -870,6 +888,11 @@
             display: flex;
         }
 
+        /* Styled pop-up dialog sits above Admin Modal */
+        .dialog-overlay {
+            z-index: 2500;
+        }
+
         .admin-modal {
             background: #FAF4EB;
             border: 2px solid #EBB969;
@@ -878,22 +901,29 @@
             max-width: 780px;
             max-height: 90vh;
             overflow-y: auto;
-            padding: 22px;
+            padding: 0 22px 22px 22px;
             box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
         }
 
+        /* Stationary sticky header inside scrollable admin modal */
         .admin-header {
+            position: sticky;
+            top: 0;
+            z-index: 15;
+            background: #FAF4EB;
             display: flex;
             justify-content: space-between;
             align-items: center;
             border-bottom: 2px solid #EBB969;
-            padding-bottom: 14px;
+            padding: 18px 0 14px 0;
             margin-bottom: 16px;
+            box-shadow: 0 4px 12px rgba(97, 38, 22, 0.06);
         }
 
         .admin-header h3 {
             margin-bottom: 0;
             border-bottom: none;
+            padding-bottom: 0;
             font-size: 22px;
         }
 
@@ -920,6 +950,15 @@
             background: #612616;
             color: #FAF4EB;
             border-color: #612616;
+        }
+
+        .admin-controls-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
         }
 
         .close-btn {
@@ -1061,6 +1100,11 @@
             border-radius: 8px;
             font-weight: bold;
             cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: #C4B08A;
         }
 
         .btn-logout {
@@ -1100,7 +1144,13 @@
 
         .admin-item.is-sold-out {
             border-left-color: #95A5A6;
-            opacity: 0.8;
+            opacity: 0.85;
+        }
+
+        .admin-item.is-hidden-menu {
+            border-left-color: #612616;
+            background: #FCF8F2;
+            opacity: 0.72;
         }
 
         .admin-item-content {
@@ -1165,6 +1215,36 @@
             color: #FFFFFF;
         }
 
+        .btn-hide-toggle {
+            border: 1.5px solid #612616;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-hide-toggle.visible-menu {
+            background: #FAF4EB;
+            color: #612616;
+        }
+
+        .btn-hide-toggle.visible-menu:hover {
+            background: #612616;
+            color: #FAF4EB;
+        }
+
+        .btn-hide-toggle.hidden-menu {
+            background: #612616;
+            color: #FAF4EB;
+        }
+
+        .btn-hide-toggle.hidden-menu:hover {
+            background: #EE7A42;
+            border-color: #EE7A42;
+        }
+
         .btn-fav {
             background: none;
             border: 2px solid #EBB969;
@@ -1206,6 +1286,78 @@
             font-weight: bold;
             font-size: 13px;
             cursor: pointer;
+        }
+
+        /* --- DESIGNED POP-UP DIALOG --- */
+        .custom-popup-card {
+            background: #FAF4EB;
+            border: 2px solid #EBB969;
+            border-top: 6px solid #EE7A42;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 420px;
+            padding: 22px 24px;
+            box-shadow: 0 18px 42px rgba(45, 20, 12, 0.35);
+            animation: popupPopIn 0.2s ease-out;
+        }
+
+        @keyframes popupPopIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px) scale(0.97);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .custom-popup-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .custom-popup-badge {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #FDECE2;
+            border: 1.5px solid #EE7A42;
+            color: #612616;
+            font-weight: 800;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .custom-popup-title {
+            color: #612616;
+            font-size: 18px;
+            font-weight: 800;
+            margin: 0;
+        }
+
+        .custom-popup-message {
+            background: #FFFFFF;
+            border: 1px solid #EBB969;
+            border-radius: 10px;
+            padding: 14px;
+            color: #4D4823;
+            font-size: 14px;
+            line-height: 1.55;
+            margin-bottom: 18px;
+            white-space: pre-line;
+        }
+
+        .custom-popup-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
         }
 
         .login-box {
@@ -1319,7 +1471,11 @@
             }
 
             .admin-modal {
-                padding: 16px;
+                padding: 0 16px 16px 16px;
+            }
+
+            .admin-header {
+                padding: 14px 0 12px 0;
             }
 
             .admin-form {
@@ -1512,9 +1668,9 @@
                         <strong style="color: #612616; font-size: 14px;">Map & Directions</strong>
                         <a href="https://www.google.com/maps/search/?api=1&query=334+Real+St+Pulanglupa+I+Las+Pinas" target="_blank" rel="noopener noreferrer" class="location-map-link">Open in Google Maps ↗</a>
                     </div>
-                    <div class="location-map-frame">
+                    <a href="https://www.google.com/maps/search/?api=1&query=334+Real+St+Pulanglupa+I+Las+Pinas" target="_blank" rel="noopener noreferrer" class="location-map-frame" title="Open Kape Hapon location in Google Maps">
                         <img src="image/location.png" alt="Kape Hapon Location Map at 334 Real St, Pulanglupa I, Las Piñas">
-                    </div>
+                    </a>
                 </div>
             </div>
         </section>
@@ -1580,13 +1736,18 @@
                         </div>
                     </form>
 
-                    <div class="filter-tabs" id="adminFilterTabs" style="margin-bottom: 14px;">
-                        <button class="filter-btn active" onclick="setAdminFilter('All', this)">All</button>
-                        <button class="filter-btn" onclick="setAdminFilter('Hot Coffee', this)">Hot Coffee</button>
-                        <button class="filter-btn" onclick="setAdminFilter('Iced Drinks', this)">Iced Drinks</button>
-                        <button class="filter-btn" onclick="setAdminFilter('Tea', this)">Tea</button>
-                        <button class="filter-btn" onclick="setAdminFilter('Food', this)">Food</button>
-                        <button class="filter-btn" onclick="setAdminFilter('Snacks & Pastries', this)">Snacks & Pastries</button>
+                    <div class="admin-controls-bar">
+                        <div class="filter-tabs" id="adminFilterTabs">
+                            <button class="filter-btn active" onclick="setAdminFilter('All', this)">All</button>
+                            <button class="filter-btn" onclick="setAdminFilter('Hot Coffee', this)">Hot Coffee</button>
+                            <button class="filter-btn" onclick="setAdminFilter('Iced Drinks', this)">Iced Drinks</button>
+                            <button class="filter-btn" onclick="setAdminFilter('Tea', this)">Tea</button>
+                            <button class="filter-btn" onclick="setAdminFilter('Food', this)">Food</button>
+                            <button class="filter-btn" onclick="setAdminFilter('Snacks & Pastries', this)">Snacks & Pastries</button>
+                        </div>
+                        <div class="search-box">
+                            <input type="text" id="adminMenuSearchInput" placeholder="Search admin menu items..." oninput="handleAdminSearch(this.value)">
+                        </div>
                     </div>
 
                     <div class="admin-list" id="adminDrinkList"></div>
@@ -1651,6 +1812,18 @@
         </div>
     </div>
 
+    <!-- STYLED POP-UP DIALOG FOR ALERTS & CONFIRMATIONS -->
+    <div class="modal-overlay dialog-overlay" id="customPopupModal" role="dialog" aria-modal="true" aria-labelledby="customPopupTitle">
+        <div class="custom-popup-card">
+            <div class="custom-popup-header">
+                <div class="custom-popup-badge" id="customPopupBadge">!</div>
+                <h4 class="custom-popup-title" id="customPopupTitle">Kape Hapon</h4>
+            </div>
+            <div class="custom-popup-message" id="customPopupMessage"></div>
+            <div class="custom-popup-actions" id="customPopupActions"></div>
+        </div>
+    </div>
+
     <script>
         /* --- SUPABASE CLOUD CONFIGURATION --- */
         const SUPABASE_URL = "https://tqqxjehmpcdpdydlsxiu.supabase.co";
@@ -1676,6 +1849,61 @@
 
         function formatMultiline(str) {
             return escapeHTML(normalizeNewlines(str)).replace(/\n/g, "<br>");
+        }
+
+        /* --- STYLED POP-UP HELPER (REPLACES NATIVE ALERT / CONFIRM) --- */
+        function showStyledDialog({ title = "Kape Hapon", message = "", confirmText = "Confirm", cancelText = "Cancel", isConfirm = false, badge = "☕" }) {
+            return new Promise(resolve => {
+                const modal = document.getElementById("customPopupModal");
+                const titleEl = document.getElementById("customPopupTitle");
+                const msgEl = document.getElementById("customPopupMessage");
+                const badgeEl = document.getElementById("customPopupBadge");
+                const actionsEl = document.getElementById("customPopupActions");
+
+                titleEl.textContent = title;
+                msgEl.textContent = message;
+                badgeEl.textContent = badge;
+                actionsEl.innerHTML = "";
+
+                const closePopup = (result) => {
+                    modal.classList.remove("active");
+                    document.removeEventListener("keydown", onKeyDown);
+                    resolve(result);
+                };
+
+                const onKeyDown = (e) => {
+                    if (e.key === "Escape") {
+                        closePopup(isConfirm ? false : true);
+                    }
+                };
+                document.addEventListener("keydown", onKeyDown);
+
+                if (isConfirm) {
+                    const cancelBtn = document.createElement("button");
+                    cancelBtn.type = "button";
+                    cancelBtn.className = "btn-secondary";
+                    cancelBtn.textContent = cancelText;
+                    cancelBtn.onclick = () => closePopup(false);
+
+                    const confirmBtn = document.createElement("button");
+                    confirmBtn.type = "button";
+                    confirmBtn.className = "btn-primary";
+                    confirmBtn.textContent = confirmText;
+                    confirmBtn.onclick = () => closePopup(true);
+
+                    actionsEl.appendChild(cancelBtn);
+                    actionsEl.appendChild(confirmBtn);
+                } else {
+                    const okBtn = document.createElement("button");
+                    okBtn.type = "button";
+                    okBtn.className = "btn-primary";
+                    okBtn.textContent = confirmText || "OK";
+                    okBtn.onclick = () => closePopup(true);
+                    actionsEl.appendChild(okBtn);
+                }
+
+                modal.classList.add("active");
+            });
         }
 
         function matchesCategoryFilter(itemCategory, selectedFilter) {
@@ -1869,7 +2097,326 @@
 
             if (error) {
                 console.error("Error saving cafe info:", error);
-                alert("Error saving cafe info: " + error.message);
+                await showStyledDialog({
+                    title: "Save Failed",
+                    message: "Error saving cafe info: " + error.message
+                    <select id="revStars" class="full-span-input" aria-label="Star Rating">
+                                <option value="★★★★★">★★★★★ (5)</option>
+                                <option value="★★★★☆">★★★★☆ (4)</option>
+                                <option value="★★★☆☆">★★★☆☆ (3)</option>
+                            </select>
+                            <input type="url" id="revUrl" class="full-span-input" placeholder="Verification Link (optional — defaults to selected platform)">
+                            <textarea id="revText" class="desc-box" placeholder="Customer feedback excerpt (Enter or \n for line breaks)..." required></textarea>
+                            <div class="form-actions">
+                                <button type="submit" class="btn-primary">Add Highlighted Review</button>
+                                <button type="button" class="btn-secondary" style="margin-left: auto;" onclick="resetDefaultReviews()">Reset Default Reviews</button>
+                            </div>
+                        </form>
+
+                        <div class="admin-list" id="adminReviewsList"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DESIGNED POP-UP DIALOG (CONFIRM / ALERT) -->
+    <div class="popup-overlay" id="designedPopupOverlay" role="dialog" aria-modal="true" aria-labelledby="designedPopupTitle">
+        <div class="popup-card">
+            <div class="popup-card-header">
+                <div class="popup-title-wrap">
+                    <span class="popup-icon-badge" id="designedPopupIcon">☕</span>
+                    <h4 id="designedPopupTitle">Kape Hapon</h4>
+                </div>
+                <button class="close-btn" onclick="resolveDesignedPopup(false)" aria-label="Close Pop-up">&times;</button>
+            </div>
+            <div class="popup-card-body" id="designedPopupMessage"></div>
+            <div class="popup-card-footer" id="designedPopupFooter"></div>
+        </div>
+    </div>
+
+    <script>
+        /* --- SUPABASE CLOUD CONFIGURATION --- */
+        const SUPABASE_URL = "https://tqqxjehmpcdpdydlsxiu.supabase.co";
+        const SUPABASE_KEY = "sb_publishable__ogzWVcMMFw3EnC2pXJAkw_Pe-FSy4r";
+        const TABLE_NAME = "menu-items";
+        const CAFE_TABLE = "cafe_info";
+        const REVIEWS_TABLE = "reviews";
+        const FOODPANDA_STORE_URL = "https://www.foodpanda.ph/restaurant/wmx4/kape-hapon";
+        const GOOGLE_MAPS_SEARCH_URL = "https://www.google.com/maps/search/?api=1&query=Kape+Hapon+Pulanglupa+Uno+Las+Pinas";
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        function escapeHTML(str) {
+            return String(str ?? "").replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag]));
+        }
+
+        function normalizeNewlines(str) {
+            return String(str ?? "")
+                .replace(/\\n/g, "\n")
+                .replace(/\r\n/g, "\n");
+        }
+
+        function formatMultiline(str) {
+            return escapeHTML(normalizeNewlines(str)).replace(/\n/g, "<br>");
+        }
+
+        /* --- DESIGNED POP-UP HELPERS --- */
+        let pendingPopupResolver = null;
+
+        function resolveDesignedPopup(result) {
+            const overlay = document.getElementById("designedPopupOverlay");
+            overlay.classList.remove("active");
+            const resolver = pendingPopupResolver;
+            pendingPopupResolver = null;
+            if (typeof resolver === "function") {
+                resolver(result);
+            }
+        }
+
+        function showPopupDialog({ title = "Kape Hapon", message = "", mode = "alert", confirmText = "Confirm", cancelText = "Cancel", danger = false }) {
+            return new Promise(resolve => {
+                pendingPopupResolver = resolve;
+                const overlay = document.getElementById("designedPopupOverlay");
+                const titleEl = document.getElementById("designedPopupTitle");
+                const msgEl = document.getElementById("designedPopupMessage");
+                const footerEl = document.getElementById("designedPopupFooter");
+                const iconEl = document.getElementById("designedPopupIcon");
+
+                titleEl.textContent = title;
+                msgEl.textContent = message;
+                iconEl.textContent = danger ? "!" : "☕";
+                iconEl.classList.toggle("danger", Boolean(danger));
+
+                if (mode === "confirm") {
+                    footerEl.innerHTML = `
+                        <button type="button" class="btn-secondary" id="popupCancelBtn">${escapeHTML(cancelText)}</button>
+                        <button type="button" class="${danger ? 'btn-danger-solid' : 'btn-primary'}" id="popupConfirmBtn">${escapeHTML(confirmText)}</button>
+                    `;
+                    document.getElementById("popupCancelBtn").onclick = () => resolveDesignedPopup(false);
+                    document.getElementById("popupConfirmBtn").onclick = () => resolveDesignedPopup(true);
+                } else {
+                    footerEl.innerHTML = `
+                        <button type="button" class="${danger ? 'btn-danger-solid' : 'btn-primary'}" id="popupOkBtn">OK</button>
+                    `;
+                    document.getElementById("popupOkBtn").onclick = () => resolveDesignedPopup(true);
+                }
+
+                overlay.classList.add("active");
+                const focusTarget = mode === "confirm"
+                    ? document.getElementById("popupConfirmBtn")
+                    : document.getElementById("popupOkBtn");
+                if (focusTarget) focusTarget.focus();
+            });
+        }
+
+        function showPopupAlert(message, title = "Kape Hapon Notice", danger = false) {
+            return showPopupDialog({ title, message, mode: "alert", danger });
+        }
+
+        function showPopupConfirm(message, title = "Confirm Action", danger = false, confirmText = "Confirm") {
+            return showPopupDialog({ title, message, mode: "confirm", danger, confirmText });
+        }
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && document.getElementById("designedPopupOverlay").classList.contains("active")) {
+                resolveDesignedPopup(false);
+            }
+        });
+
+        function matchesCategoryFilter(itemCategory, selectedFilter) {
+            if (selectedFilter === "All") return true;
+            const itemCat = (itemCategory || "").trim().toLowerCase();
+            const targetCat = selectedFilter.trim().toLowerCase();
+            if (itemCat === targetCat) return true;
+
+            if (targetCat === "snacks & pastries") {
+                return (
+                    itemCat.includes("snack") ||
+                    itemCat.includes("pastry") ||
+                    itemCat.includes("pastries") ||
+                    itemCat.includes("croffle") ||
+                    itemCat.includes("mochi") ||
+                    itemCat.includes("quesadilla") ||
+                    itemCat.includes("nachos")
+                );
+            }
+            if (targetCat === "hot coffee") {
+                return itemCat.includes("hot") && itemCat.includes("coffee");
+            }
+            if (targetCat === "iced drinks") {
+                return itemCat.includes("iced");
+            }
+            return itemCat.includes(targetCat);
+        }
+
+        const defaultCafeInfo = {
+            address: "334 Real St, Padre Diego Cera Ave, Pulanglupa I, Las Piñas",
+            hours: "Mon - Thu: 08:00 AM - 10:00 PM\nFri: 09:00 AM - 10:00 PM\nSat - Sun: 12:00 PM - 10:00 PM",
+            email: "hello@kapehapon.com",
+            phone: "+63 917 835 8036",
+            about: "At Kape Hapon, we believe that afternoons are made for slowing down and savoring the moment. Founded in 2024, our cafe brings together locally sourced beans and warm hospitality to create the perfect space for work, relaxation, or catching up with friends."
+        };
+
+        const defaultReviews = [
+            {
+                id: 1,
+                author: "Jillian Louise Catarroja",
+                initial: "J",
+                avatarBg: "#EE7A42",
+                date: "2 months ago",
+                stars: "★★★★★",
+                source: "Google",
+                text: "\"Kape Hapon is a small cutesy cafe that serves pasta and coffee (and other meals) at an affordable price. The carbonara was quite sweet for my liking but not bad for it's price. My sea salt spanish latte tasted really good. The location is road side, so expect some noise from the cars passing by.\"",
+                url: "https://maps.app.goo.gl/CjfDY5cWEn8xKBpBA",
+                visible: true
+            },
+            {
+                id: 2,
+                author: "Panjie David",
+                initial: "P",
+                avatarBg: "#612616",
+                date: "a year ago",
+                stars: "★★★★★",
+                source: "Google",
+                text: "\"The place is very cozy and nice. I want to own something like this in the future. Haha. The drinks were delicious. I loved their strawberry milk. Their pasta has a big serving so you can probably share it with another person. I’d prefer a little bit more sodium in the pasta, though. But I’ll definitely come back to try other dishes!\"",
+                url: "https://maps.app.goo.gl/XjemHQLqn2LAwwft9",
+                visible: true
+            },
+            {
+                id: 3,
+                author: "Geezer Manila",
+                initial: "J",
+                avatarBg: "#D9822B",
+                date: "Edited 5 months ago",
+                stars: "★★★★★",
+                source: "Google",
+                text: "\"I tried the kape sua da and i like it 10/10. Then the food Tuna Mushroom wrap 10/10. That's no joke. Take note There is also delivery via food panda.\"",
+                url: "https://maps.app.goo.gl/XoaXup4o6zWsyiwC8",
+                visible: true
+            }
+        ];
+
+        const FP_PREFIX = "[FP_REVIEW]";
+
+        function encodeSourceInText(text, source) {
+            const cleaned = normalizeNewlines(text)
+                .replace(/^\[FP_REVIEW\]\s*\n?/i, "")
+                .replace(/^\[GOOGLE_REVIEW\]\s*\n?/i, "")
+                .trim();
+            return source === "Foodpanda" ? `${FP_PREFIX}\n${cleaned}` : cleaned;
+        }
+
+        function decodeSourceAndText(rawText, url) {
+            const normalized = normalizeNewlines(rawText || "");
+            if (/^\[FP_REVIEW\]/i.test(normalized)) {
+                return {
+                    source: "Foodpanda",
+                    text: normalized.replace(/^\[FP_REVIEW\]\s*\n?/i, "")
+                };
+            }
+            if (/^\[GOOGLE_REVIEW\]/i.test(normalized)) {
+                return {
+                    source: "Google",
+                    text: normalized.replace(/^\[GOOGLE_REVIEW\]\s*\n?/i, "")
+                };
+            }
+            if ((url || "").toLowerCase().includes("foodpanda")) {
+                return { source: "Foodpanda", text: normalized };
+            }
+            return { source: "Google", text: normalized };
+        }
+
+        let cafeInfo = { ...defaultCafeInfo };
+        let reviewsList = [...defaultReviews];
+
+        function fromReviewRow(row) {
+            const decoded = decodeSourceAndText(row.review_text || "", row.url || "");
+            return {
+                id: row.id,
+                author: row.author,
+                initial: row.initial || (row.author ? row.author.charAt(0).toUpperCase() : "G"),
+                avatarBg: row.avatar_bg || (decoded.source === "Foodpanda" ? "#D70F64" : "#EE7A42"),
+                date: row.review_date || "Recent",
+                stars: row.stars || "★★★★★",
+                source: decoded.source,
+                text: decoded.text,
+                url: row.url || (decoded.source === "Foodpanda" ? `${FOODPANDA_STORE_URL}/reviews` : GOOGLE_MAPS_SEARCH_URL),
+                visible: row.visible !== false
+            };
+        }
+
+        function toReviewRow(rev) {
+            return {
+                id: rev.id,
+                author: rev.author,
+                initial: rev.initial,
+                avatar_bg: rev.avatarBg,
+                review_date: rev.date,
+                stars: rev.stars,
+                review_text: encodeSourceInText(rev.text, rev.source),
+                url: rev.url,
+                visible: rev.visible !== false
+            };
+        }
+
+        async function loadCafeInfoFromCloud() {
+            const { data, error } = await supabaseClient
+                .from(CAFE_TABLE)
+                .select("*")
+                .eq("id", 1)
+                .single();
+
+            if (!error && data) {
+                cafeInfo = {
+                    address: normalizeNewlines(data.address),
+                    hours: normalizeNewlines(data.hours),
+                    email: normalizeNewlines(data.email),
+                    phone: normalizeNewlines(data.phone),
+                    about: normalizeNewlines(data.about)
+                };
+            }
+            applyCafeInfoToDOM();
+            if (document.getElementById("adminCafeTab").style.display !== "none") {
+                populateCafeInfoForm();
+            }
+        }
+
+        function applyCafeInfoToDOM() {
+            document.getElementById("contactAddress").innerHTML = formatMultiline(cafeInfo.address);
+            document.getElementById("contactHours").innerHTML = formatMultiline(cafeInfo.hours);
+            document.getElementById("contactDetails").innerHTML = `${formatMultiline(cafeInfo.email)}<br>${formatMultiline(cafeInfo.phone)}`;
+            const cleanAbout = normalizeNewlines(cafeInfo.about).replace(/^At Kape Hapon,\s*/i, "");
+            document.getElementById("aboutText").innerHTML = `At <strong>Kape Hapon</strong>, ${formatMultiline(cleanAbout)}`;
+        }
+
+        function populateCafeInfoForm() {
+            document.getElementById("cfgAddress").value = cafeInfo.address;
+            document.getElementById("cfgHours").value = cafeInfo.hours;
+            document.getElementById("cfgEmail").value = cafeInfo.email;
+            document.getElementById("cfgPhone").value = cafeInfo.phone;
+            document.getElementById("cfgAbout").value = cafeInfo.about;
+        }
+
+        async function saveCafeInfo(event) {
+            event.preventDefault();
+            const updated = {
+                id: 1,
+                address: normalizeNewlines(document.getElementById("cfgAddress").value).trim(),
+                hours: normalizeNewlines(document.getElementById("cfgHours").value).trim(),
+                email: normalizeNewlines(document.getElementById("cfgEmail").value).trim(),
+                phone: normalizeNewlines(document.getElementById("cfgPhone").value).trim(),
+                about: normalizeNewlines(document.getElementById("cfgAbout").value).trim()
+            };
+
+            const { error } = await supabaseClient
+                .from(CAFE_TABLE)
+                .upsert(updated, { onConflict: "id" });
+
+            if (error) {
+                console.error("Error saving cafe info:", error);
+                await showPopupAlert("Error saving cafe info: " + error.message, "Save Failed", true);
                 return;
             }
 
@@ -1888,9 +2435,13 @@
         }
 
         async function resetCafeInfo() {
-            if (!confirm("Are you sure you want to reset Café Info & Hours back to default?")) {
-                return;
-            }
+            const confirmed = await showPopupConfirm(
+                "Are you sure you want to reset Café Info & Hours back to default?",
+                "Reset Café Info",
+                true,
+                "Reset Info"
+            );
+            if (!confirmed) return;
 
             const { error } = await supabaseClient
                 .from(CAFE_TABLE)
@@ -1898,7 +2449,7 @@
 
             if (error) {
                 console.error("Error resetting cafe info:", error);
-                alert("Error resetting cafe info: " + error.message);
+                await showPopupAlert("Error resetting cafe info: " + error.message, "Reset Failed", true);
                 return;
             }
 
@@ -2020,9 +2571,13 @@
             const rawUrl = document.getElementById("revUrl").value.trim();
             const text = normalizeNewlines(document.getElementById("revText").value).trim();
 
-            if (!confirm(`Add ${source} review by "${author}" (${stars})?`)) {
-                return;
-            }
+            const confirmed = await showPopupConfirm(
+                `Add ${source} review by "${author}" (${stars})?`,
+                "Add Highlighted Review",
+                false,
+                "Add Review"
+            );
+            if (!confirmed) return;
 
             const defaultUrl = source === "Foodpanda" ? `${FOODPANDA_STORE_URL}/reviews` : GOOGLE_MAPS_SEARCH_URL;
             const nextId = reviewsList.length > 0 ? Math.max(...reviewsList.map(r => r.id)) + 1 : 1;
@@ -2046,7 +2601,7 @@
 
             if (error) {
                 console.error("Error adding review:", error);
-                alert("Error adding review: " + error.message);
+                await showPopupAlert("Error adding review: " + error.message, "Error", true);
                 return;
             }
 
@@ -2075,9 +2630,13 @@
         async function deleteReviewItem(id) {
             const target = reviewsList.find(r => r.id === id);
             const label = target ? `review by "${target.author}"` : "this review";
-            if (!confirm(`Are you sure you want to delete ${label}?`)) {
-                return;
-            }
+            const confirmed = await showPopupConfirm(
+                `Are you sure you want to delete ${label}?`,
+                "Delete Review",
+                true,
+                "Delete"
+            );
+            if (!confirmed) return;
 
             const { error } = await supabaseClient
                 .from(REVIEWS_TABLE)
@@ -2092,9 +2651,13 @@
         }
 
         async function resetDefaultReviews() {
-            if (!confirm("Are you sure you want to reset all reviews back to default?")) {
-                return;
-            }
+            const confirmed = await showPopupConfirm(
+                "Are you sure you want to reset all reviews back to default?",
+                "Reset Reviews",
+                true,
+                "Reset Reviews"
+            );
+            if (!confirmed) return;
 
             await supabaseClient.from(REVIEWS_TABLE).delete().neq("id", 0);
             const rows = defaultReviews.map(toReviewRow);
@@ -2149,48 +2712,69 @@
         const PLACEHOLDER_IMG = "image/transparent-logo.png";
 
         const defaultMenu = [
-            { id: 1, name: "Spanish Latte", category: "Hot Coffee", desc: "Espresso blended with milk and sweetened condensed milk.", price: 140, img: PLACEHOLDER_IMG, isFavorite: true, favOrder: 1, inStock: true },
-            { id: 2, name: "Sea Salt Spanish Latte", category: "Iced Drinks", desc: "Sweet and creamy Spanish latte topped with sea salt cream foam.", price: 155, img: PLACEHOLDER_IMG, isFavorite: true, favOrder: 2, inStock: true },
-            { id: 3, name: "Sea Salt Latte", category: "Iced Drinks", desc: "Iced coffee and milk topped with savory sea salt foam.", price: 145, img: PLACEHOLDER_IMG, isFavorite: false, favOrder: null, inStock: true },
-            { id: 4, name: "Hazelnut", category: "Iced Drinks", desc: "Coffee drink infused with sweet roasted hazelnut flavor.", price: 145, img: PLACEHOLDER_IMG, isFavorite: false, favOrder: null, inStock: true },
-            { id: 5, name: "Barista Blend", category: "Hot Coffee", desc: "House specialty brewed coffee.", price: 125, img: PLACEHOLDER_IMG, isFavorite: true, favOrder: 3, inStock: true },
-            { id: 6, name: "Americano", category: "Hot Coffee", desc: "Espresso with hot water.", price: 110, img: PLACEHOLDER_IMG, isFavorite: false, favOrder: null, inStock: true },
-            { id: 7, name: "White Chocolate Mocha", category: "Iced Drinks", desc: "White chocolate with espresso and milk.", price: 150, img: PLACEHOLDER_IMG, isFavorite: false, favOrder: null, inStock: true },
-            { id: 8, name: "Matcha Freddo Cappuccino", category: "Iced Drinks", desc: "Chilled frothy cappuccino style drink with matcha and coffee.", price: 160, img: PLACEHOLDER_IMG, isFavorite: true, favOrder: 4, inStock: true },
-            { id: 9, name: "Matcha Latte", category: "Tea", desc: "Matcha green tea with milk.", price: 145, img: PLACEHOLDER_IMG, isFavorite: true, favOrder: 5, inStock: true },
-            { id: 10, name: "Iced Caramel Macchiato", category: "Iced Drinks", desc: "Milk, vanilla, espresso, and caramel drizzle.", price: 150, img: PLACEHOLDER_IMG, isFavorite: false, favOrder: null, inStock: true },
-            { id: 11, name: "Strawberry Milk", category: "Iced Drinks", desc: "Strawberry and creamy milk.", price: 135, img: PLACEHOLDER_IMG, isFavorite: true, favOrder: 6, inStock: true },
-            { id: 12, name: "Chocolate", category: "Iced Drinks", desc: "Rich chocolate drink.", price: 130, img: PLACEHOLDER_IMG, isFavorite: false, favOrder: null, inStock: true },
-            { id: 13, name: "Big Breakfast", category: "Food", desc: "Hearty breakfast meal served at Kape Hapon.", price: 195, img: PLACEHOLDER_IMG, isFavorite: true, favOrder: 7, inStock: true },
-            { id: 14, name: "OG Carbonara", category: "Food", desc: "Creamy carbonara pasta dish.", price: 175, img: PLACEHOLDER_IMG, isFavorite: true, favOrder: 8, inStock: true },
-            { id: 15, name: "Chicken Alfredo", category: "Food", desc: "Creamy white sauce pasta with chicken.", price: 185, img: PLACEHOLDER_IMG, isFavorite: false, favOrder: null, inStock: true },
-            { id: 16, name: "Cheesy Quesadilla", category: "Snacks & Pastries", desc: "Toasted tortilla filled with melted cheese.", price: 145, img: PLACEHOLDER_IMG, isFavorite: false, favOrder: null, inStock: true },
-            { id: 17, name: "Pizzadilla", category: "Snacks & Pastries", desc: "Quesadilla-style snack with pizza toppings.", price: 155, img: PLACEHOLDER_IMG, isFavorite: false, favOrder: null, inStock: true },
-            { id: 18, name: "Cheesy Nachos", category: "Snacks & Pastries", desc: "Crispy chips with cheese sauce and toppings.", price: 140, img: PLACEHOLDER_IMG, isFavorite: false, favOrder: null, inStock: true },
-            { id: 19, name: "Croffle", category: "Snacks & Pastries", desc: "Croissant pressed in a waffle iron.", price: 115, img: PLACEHOLDER_IMG, isFavorite: true, favOrder: 9, inStock: true },
-            { id: 20, name: "Mochi", category: "Snacks & Pastries", desc: "Chewy sweet snack with filling.", price: 85, img: PLACEHOLDER_IMG, isFavorite: false, favOrder: null, inStock: true }
+            { id: 1, name: "Spanish Latte", category: "Hot Coffee", desc: "Espresso blended with milk and sweetened condensed milk.", price: 140, img: PLACEHOLDER_IMG, isFavorite: true, favOrder: 1, inStock: true, isHidden: false },
+            { id: 2, name: "Sea Salt Spanish Latte", category: "Iced Drinks", desc: "Sweet and creamy Spanish latte topped with sea salt cream foam.", price: 155, img: PLACEHOLDER_IMG, isFavorite: true, favOrder: 2, inStock: true, isHidden: false },
+            { id: 3, name: "Sea Salt Latte", category: "Iced Drinks", desc: "Iced coffee and milk topped with savory sea salt foam.", price: 145, img: PLACEHOLDER_IMG, isFavorite: false, favOrder: null, inStock: true, isHidden: false },
+            { id: 4, name: "Hazelnut", category: "Iced Drinks", desc: "Coffee drink infused with sweet roasted hazelnut flavor.", price: 145, img: PLACEHOLDER_IMG, isFavorite: false, favOrder: null, inStock: true, isHidden: false },
+            { id: 5, name: "Barista Blend", category: "Hot Coffee", desc: "House specialty brewed coffee.", price: 125, img: PLACEHOLDER_IMG, isFavorite: true, favOrder: 3, inStock: true, isHidden: false },
+            { id: 6, name: "Americano", category: "Hot Coffee", desc: "Espresso with hot water.", price: 110, img: PLACEHOLDER_IMG, isFavorite: false, favOrder: null, inStock: true, isHidden: false },
+            { id: 7, name: "White Chocolate Mocha", category: "Iced Drinks", desc: "White chocolate with espresso and milk.", price: 150, img: PLACEHOLDER_IMG, isFavorite: false, favOrder: null, inStock: true, isHidden: false },
+            { id: 8, name: "Matcha Freddo Cappuccino", category: "Iced Drinks", desc: "Chilled frothy cappuccino style drink with matcha and coffee.", price: 160, img: PLACEHOLDER_IMG, isFavorite: true, favOrder: 4, inStock: true, isHidden: false },
+            { id: 9, name: "Matcha Latte", category: "Tea", desc: "Matcha green tea with milk.", price: 145, img: PLACEHOLDER_IMG, isFavorite: true, favOrder: 5, inStock: true, isHidden: false },
+            { id: 10, name: "Iced Caramel Macchiato", category: "Iced Drinks", desc: "Milk, vanilla, espresso, and caramel drizzle.", price: 150, img: PLACEHOLDER_IMG, isFavorite: false, favOrder: null, inStock: true, isHidden: false },
+            { id: 11, name: "Strawberry Milk", category: "Iced Drinks", desc: "Strawberry and creamy milk.", price: 135, img: PLACEHOLDER_IMG, isFavorite: true, favOrder: 6, inStock: true, isHidden: false },
+            { id: 12, name: "Chocolate", category: "Iced Drinks", desc: "Rich chocolate drink.", price: 130, img: PLACEHOLDER_IMG, isFavorite: false, favOrder: null, inStock: true, isHidden: false },
+            { id: 13, name: "Big Breakfast", category: "Food", desc: "Hearty breakfast meal served at Kape Hapon.", price: 195, img: PLACEHOLDER_IMG, isFavorite: true, favOrder: 7, inStock: true, isHidden: false },
+            { id: 14, name: "OG Carbonara", category: "Food", desc: "Creamy carbonara pasta dish.", price: 175, img: PLACEHOLDER_IMG, isFavorite: true, favOrder: 8, inStock: true, isHidden: false },
+            { id: 15, name: "Chicken Alfredo", category: "Food", desc: "Creamy white sauce pasta with chicken.", price: 185, img: PLACEHOLDER_IMG, isFavorite: false, favOrder: null, inStock: true, isHidden: false },
+            { id: 16, name: "Cheesy Quesadilla", category: "Snacks & Pastries", desc: "Toasted tortilla filled with melted cheese.", price: 145, img: PLACEHOLDER_IMG, isFavorite: false, favOrder: null, inStock: true, isHidden: false },
+            { id: 17, name: "Pizzadilla", category: "Snacks & Pastries", desc: "Quesadilla-style snack with pizza toppings.", price: 155, img: PLACEHOLDER_IMG, isFavorite: false, favOrder: null, inStock: true, isHidden: false },
+            { id: 18, name: "Cheesy Nachos", category: "Snacks & Pastries", desc: "Crispy chips with cheese sauce and toppings.", price: 140, img: PLACEHOLDER_IMG, isFavorite: false, favOrder: null, inStock: true, isHidden: false },
+            { id: 19, name: "Croffle", category: "Snacks & Pastries", desc: "Croissant pressed in a waffle iron.", price: 115, img: PLACEHOLDER_IMG, isFavorite: true, favOrder: 9, inStock: true, isHidden: false },
+            { id: 20, name: "Mochi", category: "Snacks & Pastries", desc: "Chewy sweet snack with filling.", price: 85, img: PLACEHOLDER_IMG, isFavorite: false, favOrder: null, inStock: true, isHidden: false }
         ];
 
-        function encodeDescWithFavOrder(desc, favOrder) {
-            const cleaned = normalizeNewlines(desc).replace(/^\[fav:\d+\]\s*\n?/i, "").trim();
+        function encodeDescMetadata(desc, favOrder, isHidden) {
+            let cleaned = normalizeNewlines(desc)
+                .replace(/^\[hidden\]\s*\n?/i, "")
+                .replace(/^\[fav:\d+\]\s*\n?/i, "")
+                .replace(/^\[hidden\]\s*\n?/i, "")
+                .trim();
+
+            const prefixes = [];
+            if (isHidden) prefixes.push("[hidden]");
             if (favOrder !== null && favOrder !== undefined && Number.isFinite(Number(favOrder))) {
-                return `[fav:${Number(favOrder)}]\n${cleaned}`;
+                prefixes.push(`[fav:${Number(favOrder)}]`);
             }
-            return cleaned;
+            return prefixes.length > 0 ? `${prefixes.join("\n")}\n${cleaned}` : cleaned;
         }
 
-        function decodeDescAndFavOrder(rawDesc, fallbackOrder = null) {
-            const normalized = normalizeNewlines(rawDesc || "");
-            const match = normalized.match(/^\[fav:(\d+)\]\s*\n?/i);
-            if (match) {
-                return {
-                    favOrder: Number(match[1]),
-                    desc: normalized.slice(match[0].length)
-                };
+        function decodeDescMetadata(rawDesc, fallbackOrder = null) {
+            let working = normalizeNewlines(rawDesc || "");
+            let isHidden = false;
+            let favOrder = fallbackOrder;
+
+            let matched = true;
+            while (matched) {
+                matched = false;
+                const hiddenMatch = working.match(/^\[hidden\]\s*\n?/i);
+                if (hiddenMatch) {
+                    isHidden = true;
+                    working = working.slice(hiddenMatch[0].length);
+                    matched = true;
+                }
+                const favMatch = working.match(/^\[fav:(\d+)\]\s*\n?/i);
+                if (favMatch) {
+                    favOrder = Number(favMatch[1]);
+                    working = working.slice(favMatch[0].length);
+                    matched = true;
+                }
             }
+
             return {
-                favOrder: fallbackOrder,
-                desc: normalized
+                isHidden,
+                favOrder,
+                desc: working
             };
         }
 
@@ -2199,13 +2783,14 @@
         let currentCustomerFilter = "All";
         let currentAdminFilter = "All";
         let searchQuery = "";
+        let adminSearchQuery = "";
 
         function toDbRow(item) {
             return {
                 id: item.id,
                 name: item.name,
                 category: item.category,
-                desc: encodeDescWithFavOrder(item.desc, item.isFavorite ? item.favOrder : null),
+                desc: encodeDescMetadata(item.desc, item.isFavorite ? item.favOrder : null, Boolean(item.isHidden)),
                 price: item.price,
                 img: item.img,
                 is_favorite: Boolean(item.isFavorite),
@@ -2215,7 +2800,7 @@
 
         function fromDbRow(row) {
             const isFav = Boolean(row.is_favorite);
-            const decoded = decodeDescAndFavOrder(row.desc || "", isFav ? row.id : null);
+            const decoded = decodeDescMetadata(row.desc || "", isFav ? row.id : null);
             return {
                 id: row.id,
                 name: row.name,
@@ -2225,7 +2810,8 @@
                 img: row.img || PLACEHOLDER_IMG,
                 isFavorite: isFav,
                 favOrder: isFav ? decoded.favOrder : null,
-                inStock: row.in_stock !== false
+                inStock: row.in_stock !== false,
+                isHidden: Boolean(decoded.isHidden)
             };
         }
 
@@ -2300,6 +2886,11 @@
             renderPublicMenu();
         }
 
+        function handleAdminSearch(value) {
+            adminSearchQuery = value.trim().toLowerCase();
+            renderAdminList();
+        }
+
         function setAdminFilter(category, btnElement) {
             currentAdminFilter = category;
             document.querySelectorAll("#adminFilterTabs .filter-btn").forEach(btn => btn.classList.remove("active"));
@@ -2333,12 +2924,35 @@
                 .from(TABLE_NAME)
                 .update({
                     is_favorite: nextFav,
-                    desc: encodeDescWithFavOrder(item.desc, nextFavOrder)
+                    desc: encodeDescMetadata(item.desc, nextFavOrder, Boolean(item.isHidden))
                 })
                 .eq("id", id);
 
             if (error) {
                 console.error("Error updating favorite:", error);
+                loadMenuFromCloud(false);
+            }
+        }
+
+        async function toggleHidden(id) {
+            const item = menuItems.find(i => i.id === id);
+            if (!item) return;
+
+            const nextHidden = !item.isHidden;
+            item.isHidden = nextHidden;
+            renderPublicMenu();
+            renderFavesGallery();
+            renderAdminList();
+
+            const { error } = await supabaseClient
+                .from(TABLE_NAME)
+                .update({
+                    desc: encodeDescMetadata(item.desc, item.isFavorite ? item.favOrder : null, nextHidden)
+                })
+                .eq("id", id);
+
+            if (error) {
+                console.error("Error updating hidden status:", error);
                 loadMenuFromCloud(false);
             }
         }
@@ -2443,6 +3057,7 @@
             const grid = document.getElementById("menuGrid");
             const filtered = menuItems
                 .filter(item => {
+                    if (item.isHidden) return false;
                     const matchesCategory = matchesCategoryFilter(item.category, currentCustomerFilter);
                     const matchesSearch = !searchQuery ||
                         item.name.toLowerCase().includes(searchQuery) ||
@@ -2463,7 +3078,7 @@
         function renderFavesGallery() {
             const container = document.getElementById("favesContainer");
             const favorites = menuItems
-                .filter(item => item.isFavorite)
+                .filter(item => item.isFavorite && !item.isHidden)
                 .sort((a, b) => {
                     const orderA = typeof a.favOrder === "number" ? a.favOrder : Number.MAX_SAFE_INTEGER;
                     const orderB = typeof b.favOrder === "number" ? b.favOrder : Number.MAX_SAFE_INTEGER;
@@ -2472,7 +3087,7 @@
                 });
 
             if (favorites.length === 0) {
-                container.innerHTML = `<p style="color:#4D4823; font-style:italic; padding: 20px;">No house favourites marked yet. Use the heart icon in the Admin panel to add items here!</p>`;
+                container.innerHTML = `<p style="color:#4D4823; font-style:italic; padding: 20px;">No visible house favourites right now. Use the heart or hidden menu controls in the Admin panel to manage items here!</p>`;
                 return;
             }
 
@@ -2481,25 +3096,32 @@
 
         function renderAdminList() {
             const list = document.getElementById("adminDrinkList");
-            const filtered = currentAdminFilter === "All"
-                ? menuItems
-                : menuItems.filter(item => matchesCategoryFilter(item.category, currentAdminFilter));
+            const filtered = menuItems.filter(item => {
+                const matchesCategory = currentAdminFilter === "All" || matchesCategoryFilter(item.category, currentAdminFilter);
+                const matchesSearch = !adminSearchQuery ||
+                    item.name.toLowerCase().includes(adminSearchQuery) ||
+                    item.desc.toLowerCase().includes(adminSearchQuery) ||
+                    (item.category && item.category.toLowerCase().includes(adminSearchQuery));
+                return matchesCategory && matchesSearch;
+            });
 
             if (filtered.length === 0) {
-                list.innerHTML = `<p style="text-align:center; color:#4D4823; padding:15px;">No items in this category.</p>`;
+                list.innerHTML = `<p style="text-align:center; color:#4D4823; padding:15px;">No matching items found.</p>`;
                 return;
             }
 
             list.innerHTML = filtered.map(item => {
                 const isAvailable = item.inStock !== false;
+                const isHidden = Boolean(item.isHidden);
                 return `
-                    <div class="admin-item ${!isAvailable ? 'is-sold-out' : ''}">
+                    <div class="admin-item ${!isAvailable ? 'is-sold-out' : ''} ${isHidden ? 'is-hidden-menu' : ''}">
                         <div class="admin-item-content">
                             <img src="${escapeHTML(item.img)}" class="admin-item-thumb" alt="" onerror="this.src='${PLACEHOLDER_IMG}'">
                             <div class="admin-item-info">
                                 <h5>
                                     ${escapeHTML(item.name)} — <span style="color:#EE7A42;">₱${item.price}</span>
                                     <span class="category-badge">${escapeHTML(item.category || 'Hot Coffee')}</span>
+                                    ${isHidden ? '<span class="hidden-menu-badge">Hidden Menu</span>' : ''}
                                 </h5>
                                 <p>${formatMultiline(item.desc)}</p>
                             </div>
@@ -2507,6 +3129,9 @@
                         <div class="admin-item-actions">
                             <button class="btn-stock ${isAvailable ? 'in-stock' : 'out-of-stock'}" title="Toggle Availability" onclick="toggleStock(${item.id})">
                                 ${isAvailable ? 'In Stock' : 'Sold Out'}
+                            </button>
+                            <button class="btn-hide-toggle ${isHidden ? 'is-hidden' : ''}" title="Hide or show in Menu and House Favourites" onclick="toggleHidden(${item.id})">
+                                ${isHidden ? 'Hidden' : 'Hide'}
                             </button>
                             <button class="btn-fav ${item.isFavorite ? 'active' : ''}" title="Toggle Favourite" onclick="toggleFavorite(${item.id})">♥</button>
                             <button class="btn-edit" onclick="editDrink(${item.id})">Edit</button>
@@ -2568,8 +3193,14 @@
             const img = document.getElementById("drinkImg").value.trim();
             const desc = normalizeNewlines(document.getElementById("drinkDesc").value).trim();
 
-            if (!id && !confirm(`Add "${name}" (₱${price}) under "${category}" to the menu?`)) {
-                return;
+            if (!id) {
+                const confirmed = await showPopupConfirm(
+                    `Add "${name}" (₱${price}) under "${category}" to the menu?`,
+                    "Add Menu Item",
+                    false,
+                    "Add Item"
+                );
+                if (!confirmed) return;
             }
 
             const submitBtn = document.getElementById("submitBtn");
@@ -2578,7 +3209,11 @@
 
             if (id) {
                 const existing = menuItems.find(i => i.id === Number(id));
-                const encodedDesc = encodeDescWithFavOrder(desc, existing && existing.isFavorite ? existing.favOrder : null);
+                const encodedDesc = encodeDescMetadata(
+                    desc,
+                    existing && existing.isFavorite ? existing.favOrder : null,
+                    Boolean(existing && existing.isHidden)
+                );
                 const { error } = await supabaseClient
                     .from(TABLE_NAME)
                     .update({ name, price, category, img, desc: encodedDesc })
@@ -2586,17 +3221,17 @@
 
                 if (error) {
                     console.error("Error updating item:", error);
-                    alert("Error updating item: " + error.message);
+                    await showPopupAlert("Error updating item: " + error.message, "Update Failed", true);
                 }
             } else {
                 const newId = menuItems.length > 0 ? Math.max(...menuItems.map(i => i.id)) + 1 : 1;
                 const { error } = await supabaseClient
                     .from(TABLE_NAME)
-                    .insert([toDbRow({ id: newId, name, price, category, img, desc, isFavorite: false, favOrder: null, inStock: true })]);
+                    .insert([toDbRow({ id: newId, name, price, category, img, desc, isFavorite: false, favOrder: null, inStock: true, isHidden: false })]);
 
                 if (error) {
                     console.error("Error adding item:", error);
-                    alert("Error adding item: " + error.message);
+                    await showPopupAlert("Error adding item: " + error.message, "Add Failed", true);
                 }
             }
 
@@ -2619,13 +3254,20 @@
 
             document.getElementById("submitBtn").textContent = "Update Item";
             document.getElementById("cancelEditBtn").style.display = "inline-block";
+            document.getElementById("adminBodyScroll").scrollTo({ top: 0, behavior: "smooth" });
             document.getElementById("drinkName").focus();
         }
 
         async function deleteDrink(id) {
             const item = menuItems.find(i => i.id === id);
             const label = item ? `"${item.name}"` : "this item";
-            if (confirm(`Are you sure you want to remove ${label} from the menu?`)) {
+            const confirmed = await showPopupConfirm(
+                `Are you sure you want to remove ${label} from the menu?`,
+                "Delete Menu Item",
+                true,
+                "Delete"
+            );
+            if (confirmed) {
                 const { error } = await supabaseClient
                     .from(TABLE_NAME)
                     .delete()
@@ -2633,7 +3275,7 @@
 
                 if (error) {
                     console.error("Error deleting item:", error);
-                    alert("Error deleting item: " + error.message);
+                    await showPopupAlert("Error deleting item: " + error.message, "Delete Failed", true);
                 }
                 await loadMenuFromCloud(false);
             }
@@ -2648,7 +3290,13 @@
         }
 
         async function resetDefaultMenu() {
-            if (confirm("Are you sure you want to reset the menu back to the default items?")) {
+            const confirmed = await showPopupConfirm(
+                "Are you sure you want to reset the menu back to the default items?",
+                "Reset Default Menu",
+                true,
+                "Reset Menu"
+            );
+            if (confirmed) {
                 await supabaseClient.from(TABLE_NAME).delete().neq("id", 0);
                 const rows = defaultMenu.map(toDbRow);
                 await supabaseClient.from(TABLE_NAME).insert(rows);
